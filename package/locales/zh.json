@@ -1,0 +1,87 @@
+{
+  "portal": {
+    "loading": "加载中…",
+    "empty": "此模板为空。",
+    "emptyHint": "此模板为空：请使用工具栏添加第一行。",
+    "toolbar": {
+      "label": "页面布局工具栏",
+      "addRow": "添加行",
+      "addRowHint": "拖放此按钮以定位新行，或单击以将其添加到页面末尾",
+      "addSlot": "添加区块",
+      "addSlotHint": "将此按钮拖放到某一行中以定位新区块，或单击以显示添加表单",
+      "portlets": "组件",
+      "addPortlet": "添加组件：{{label}}",
+      "addPortletHint": "将此按钮拖放到区块中以定位新组件",
+      "addOtherPortlet": "添加其他组件…",
+      "device": "所选显示"
+    },
+    "devices": {
+      "xs": "智能手机",
+      "sm": "平板电脑",
+      "md": "中等屏幕",
+      "lg": "大屏幕",
+      "xl": "超大屏幕",
+      "xsLong": "超小设备（手机，< 576px）",
+      "smLong": "小型设备（平板，≥ 576px）",
+      "mdLong": "中等屏幕（≥ 768px）",
+      "lgLong": "大屏幕（≥ 992px）",
+      "xlLong": "超大屏幕（≥ 1200px）"
+    },
+    "row": {
+      "label": "第 {{index}} 行",
+      "move": "移动行",
+      "moveLabel": "移动第 {{index}} 行（使用方向键）",
+      "delete": "删除行",
+      "deleteConfirm": "确定要删除第 {{index}} 行吗？",
+      "cantDelete": "包含组件的行无法删除！",
+      "empty": "将区块放在此处"
+    },
+    "slot": {
+      "move": "移动区块",
+      "moveLabel": "移动区块 {{name}}（使用方向键）",
+      "width": "区块宽度（列）",
+      "hide": "隐藏区块",
+      "show": "显示区块",
+      "invisible": "此区块不可见",
+      "collapse": "折叠区块",
+      "expand": "展开区块",
+      "edit": "编辑区块属性",
+      "delete": "删除区块",
+      "deleteConfirm": "确定要删除区块「{{name}}」吗？",
+      "cantDelete": "包含组件的区块无法删除！",
+      "empty": "将组件放在此处",
+      "resize": "区块 {{name}} 的宽度",
+      "resizeHint": "拖动以调整区块大小，或使用方向键",
+      "offset": "区块偏移（列）",
+      "shift": "区块 {{name}} 的偏移",
+      "offsetHint": "拖动以移动区块，或使用方向键"
+    },
+    "portlet": {
+      "unknown": "未知组件",
+      "move": "移动组件",
+      "moveLabel": "移动组件 {{label}}（使用方向键）",
+      "invisible": "此组件已隐藏",
+      "overridden": "此组件的设置与原始模板不同",
+      "notInherited": "此组件重新定义了展示模板的属性",
+      "collapse": "折叠组件",
+      "expand": "展开组件",
+      "edit": "编辑组件属性",
+      "delete": "删除组件",
+      "deleteConfirm": "确定要删除此组件吗？",
+      "renderer": "渲染器：",
+      "missingRenderer": "!! 缺少渲染器 !!",
+      "hiddenRenderer": "隐藏的组件",
+      "visibleOn": "在{{device}}上可见",
+      "hiddenOn": "在{{device}}上隐藏"
+    },
+    "confirm": {
+      "title": "确认",
+      "delete": "删除",
+      "cancel": "取消"
+    },
+    "errors": {
+      "title": "错误",
+      "request": "更新页面布局时发生错误！"
+    }
+  }
+}

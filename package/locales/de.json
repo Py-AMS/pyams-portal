@@ -1,0 +1,87 @@
+{
+  "portal": {
+    "loading": "Wird geladen…",
+    "empty": "Diese Vorlage ist leer.",
+    "emptyHint": "Diese Vorlage ist leer: Verwenden Sie die Symbolleiste, um eine erste Zeile hinzuzufügen.",
+    "toolbar": {
+      "label": "Symbolleiste des Seitenlayouts",
+      "addRow": "Zeile hinzufügen",
+      "addRowHint": "Ziehen Sie diese Schaltfläche, um die neue Zeile zu positionieren, oder klicken Sie, um sie am Seitenende hinzuzufügen",
+      "addSlot": "Block hinzufügen",
+      "addSlotHint": "Ziehen Sie diese Schaltfläche in eine Zeile, um den neuen Block zu positionieren, oder klicken Sie, um das Formular anzuzeigen",
+      "portlets": "Komponenten",
+      "addPortlet": "Komponente hinzufügen: {{label}}",
+      "addPortletHint": "Ziehen Sie diese Schaltfläche in einen Block, um die neue Komponente zu positionieren",
+      "addOtherPortlet": "Weitere Komponente hinzufügen…",
+      "device": "Ausgewählte Anzeige"
+    },
+    "devices": {
+      "xs": "Smartphones",
+      "sm": "Tablets",
+      "md": "mittlere Bildschirme",
+      "lg": "große Bildschirme",
+      "xl": "sehr große Bildschirme",
+      "xsLong": "Sehr kleines Gerät (Telefon, < 576px)",
+      "smLong": "Kleines Gerät (Tablet, ≥ 576px)",
+      "mdLong": "Mittlerer Bildschirm (≥ 768px)",
+      "lgLong": "Großer Bildschirm (≥ 992px)",
+      "xlLong": "Sehr großer Bildschirm (≥ 1200px)"
+    },
+    "row": {
+      "label": "Zeile {{index}}",
+      "move": "Zeile verschieben",
+      "moveLabel": "Zeile {{index}} verschieben (Pfeiltasten verwenden)",
+      "delete": "Zeile löschen",
+      "deleteConfirm": "Möchten Sie die Zeile {{index}} wirklich löschen?",
+      "cantDelete": "Eine Zeile mit Komponenten kann nicht gelöscht werden!",
+      "empty": "Block hier ablegen"
+    },
+    "slot": {
+      "move": "Block verschieben",
+      "moveLabel": "Block {{name}} verschieben (Pfeiltasten verwenden)",
+      "width": "Blockbreite (Spalten)",
+      "hide": "Block ausblenden",
+      "show": "Block anzeigen",
+      "invisible": "Dieser Block ist nicht sichtbar",
+      "collapse": "Block einklappen",
+      "expand": "Block ausklappen",
+      "edit": "Blockeigenschaften bearbeiten",
+      "delete": "Block löschen",
+      "deleteConfirm": "Möchten Sie den Block « {{name}} » wirklich löschen?",
+      "cantDelete": "Ein Block mit Komponenten kann nicht gelöscht werden!",
+      "empty": "Komponente hier ablegen",
+      "resize": "Breite des Blocks {{name}}",
+      "resizeHint": "Ziehen, um die Blockgröße zu ändern, oder Pfeiltasten verwenden",
+      "offset": "Versatz des Blocks (Spalten)",
+      "shift": "Versatz des Blocks {{name}}",
+      "offsetHint": "Ziehen, um den Block zu verschieben, oder Pfeiltasten verwenden"
+    },
+    "portlet": {
+      "unknown": "Unbekannte Komponente",
+      "move": "Komponente verschieben",
+      "moveLabel": "Komponente {{label}} verschieben (Pfeiltasten verwenden)",
+      "invisible": "Diese Komponente ist ausgeblendet",
+      "overridden": "Die Einstellungen dieser Komponente entsprechen nicht der Originalvorlage",
+      "notInherited": "Diese Komponente definiert die Eigenschaften der Präsentationsvorlage neu",
+      "collapse": "Komponente einklappen",
+      "expand": "Komponente ausklappen",
+      "edit": "Komponenteneigenschaften bearbeiten",
+      "delete": "Komponente löschen",
+      "deleteConfirm": "Möchten Sie diese Komponente wirklich löschen?",
+      "renderer": "Darstellung:",
+      "missingRenderer": "!! fehlende Darstellung !!",
+      "hiddenRenderer": "Ausgeblendete Komponente",
+      "visibleOn": "Sichtbar auf {{device}}",
+      "hiddenOn": "Ausgeblendet auf {{device}}"
+    },
+    "confirm": {
+      "title": "Bestätigung",
+      "delete": "Löschen",
+      "cancel": "Abbrechen"
+    },
+    "errors": {
+      "title": "Fehler",
+      "request": "Beim Aktualisieren des Seitenlayouts ist ein Fehler aufgetreten!"
+    }
+  }
+}

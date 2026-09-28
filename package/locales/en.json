@@ -1,0 +1,87 @@
+{
+  "portal": {
+    "loading": "Loading…",
+    "empty": "This template is empty.",
+    "emptyHint": "This template is empty: use the toolbar to add a first row.",
+    "toolbar": {
+      "label": "Page layout toolbar",
+      "addRow": "Add row",
+      "addRowHint": "Drag and drop this button to position the new row, or just click to add it at the end of the page",
+      "addSlot": "Add slot",
+      "addSlotHint": "Drag and drop this button into a row to position the new slot, or just click to display the add form",
+      "portlets": "Components",
+      "addPortlet": "Add component: {{label}}",
+      "addPortletHint": "Drag and drop this button into a slot to position the new component",
+      "addOtherPortlet": "Add another component…",
+      "device": "Selected display"
+    },
+    "devices": {
+      "xs": "smartphones",
+      "sm": "tablets",
+      "md": "medium screens",
+      "lg": "large screens",
+      "xl": "extra large screens",
+      "xsLong": "Extra small device (phone, < 576px)",
+      "smLong": "Small device (tablet, ≥ 576px)",
+      "mdLong": "Medium desktop device (≥ 768px)",
+      "lgLong": "Large desktop device (≥ 992px)",
+      "xlLong": "Extra large device (≥ 1200px)"
+    },
+    "row": {
+      "label": "Row {{index}}",
+      "move": "Move row",
+      "moveLabel": "Move row {{index}} (use arrow keys)",
+      "delete": "Delete row",
+      "deleteConfirm": "Do you really want to delete row {{index}}?",
+      "cantDelete": "A row containing components can't be removed!",
+      "empty": "Drop a slot here"
+    },
+    "slot": {
+      "move": "Move slot",
+      "moveLabel": "Move slot {{name}} (use arrow keys)",
+      "width": "Slot width (columns)",
+      "hide": "Hide slot",
+      "show": "Show slot",
+      "invisible": "This slot is not visible",
+      "collapse": "Collapse slot",
+      "expand": "Expand slot",
+      "edit": "Edit slot properties",
+      "delete": "Delete slot",
+      "deleteConfirm": "Do you really want to delete slot « {{name}} »?",
+      "cantDelete": "A slot containing components can't be removed!",
+      "empty": "Drop a component here",
+      "resize": "Width of slot {{name}}",
+      "resizeHint": "Drag to resize the slot, or use arrow keys",
+      "offset": "Slot offset (columns)",
+      "shift": "Offset of slot {{name}}",
+      "offsetHint": "Drag to shift the slot, or use arrow keys"
+    },
+    "portlet": {
+      "unknown": "Unknown component",
+      "move": "Move component",
+      "moveLabel": "Move component {{label}} (use arrow keys)",
+      "invisible": "This component is hidden",
+      "overridden": "Component settings are not those of original template",
+      "notInherited": "This component redefines the properties of the presentation template",
+      "collapse": "Collapse component",
+      "expand": "Expand component",
+      "edit": "Edit component properties",
+      "delete": "Delete component",
+      "deleteConfirm": "Do you really want to delete this component?",
+      "renderer": "Renderer:",
+      "missingRenderer": "!! missing renderer !!",
+      "hiddenRenderer": "Hidden component",
+      "visibleOn": "Visible on {{device}}",
+      "hiddenOn": "Hidden on {{device}}"
+    },
+    "confirm": {
+      "title": "Confirmation",
+      "delete": "Delete",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "title": "Error",
+      "request": "An error occurred while updating the page layout!"
+    }
+  }
+}

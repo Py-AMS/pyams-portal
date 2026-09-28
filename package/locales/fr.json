@@ -1,0 +1,87 @@
+{
+  "portal": {
+    "loading": "Chargement…",
+    "empty": "Ce modèle est vide.",
+    "emptyHint": "Ce modèle est vide : utilisez la barre d'outils pour ajouter une première ligne.",
+    "toolbar": {
+      "label": "Barre d'outils de mise en page",
+      "addRow": "Ajouter une ligne",
+      "addRowHint": "Glissez-déposez ce bouton pour positionner la nouvelle ligne, ou cliquez simplement pour l'ajouter en fin de page",
+      "addSlot": "Ajouter un bloc",
+      "addSlotHint": "Glissez-déposez ce bouton dans une ligne pour positionner le nouveau bloc, ou cliquez simplement pour afficher le formulaire d'ajout",
+      "portlets": "Composants",
+      "addPortlet": "Ajouter un composant : {{label}}",
+      "addPortletHint": "Glissez-déposez ce bouton dans un bloc pour positionner le nouveau composant",
+      "addOtherPortlet": "Ajouter un autre composant…",
+      "device": "Affichage sélectionné"
+    },
+    "devices": {
+      "xs": "smartphones",
+      "sm": "tablettes",
+      "md": "écrans moyens",
+      "lg": "grands écrans",
+      "xl": "très grands écrans",
+      "xsLong": "Très petit périphérique (téléphone, < 576px)",
+      "smLong": "Petit périphérique (tablette, ≥ 576px)",
+      "mdLong": "Écran moyen (≥ 768px)",
+      "lgLong": "Grand écran (≥ 992px)",
+      "xlLong": "Très grand écran (≥ 1200px)"
+    },
+    "row": {
+      "label": "Ligne {{index}}",
+      "move": "Déplacer la ligne",
+      "moveLabel": "Déplacer la ligne {{index}} (utilisez les flèches)",
+      "delete": "Supprimer la ligne",
+      "deleteConfirm": "Voulez-vous vraiment supprimer la ligne {{index}} ?",
+      "cantDelete": "Une ligne contenant des composants ne peut pas être supprimée !",
+      "empty": "Déposez un bloc ici"
+    },
+    "slot": {
+      "move": "Déplacer le bloc",
+      "moveLabel": "Déplacer le bloc {{name}} (utilisez les flèches)",
+      "width": "Largeur du bloc (colonnes)",
+      "hide": "Masquer le bloc",
+      "show": "Afficher le bloc",
+      "invisible": "Ce bloc n'est pas visible",
+      "collapse": "Réduire le bloc",
+      "expand": "Déplier le bloc",
+      "edit": "Modifier les propriétés du bloc",
+      "delete": "Supprimer le bloc",
+      "deleteConfirm": "Voulez-vous vraiment supprimer le bloc « {{name}} » ?",
+      "cantDelete": "Un bloc contenant des composants ne peut pas être supprimé !",
+      "empty": "Déposez un composant ici",
+      "resize": "Largeur du bloc {{name}}",
+      "resizeHint": "Faites glisser pour redimensionner le bloc, ou utilisez les flèches",
+      "offset": "Décalage du bloc (colonnes)",
+      "shift": "Décalage du bloc {{name}}",
+      "offsetHint": "Faites glisser pour décaler le bloc, ou utilisez les flèches"
+    },
+    "portlet": {
+      "unknown": "Composant inconnu",
+      "move": "Déplacer le composant",
+      "moveLabel": "Déplacer le composant {{label}} (utilisez les flèches)",
+      "invisible": "Ce composant est masqué",
+      "overridden": "Les paramètres de ce composant ne sont pas ceux du modèle d'origine",
+      "notInherited": "Ce composant redéfinit les propriétés du modèle de présentation",
+      "collapse": "Réduire le composant",
+      "expand": "Déplier le composant",
+      "edit": "Modifier les propriétés du composant",
+      "delete": "Supprimer le composant",
+      "deleteConfirm": "Voulez-vous vraiment supprimer ce composant ?",
+      "renderer": "Rendu :",
+      "missingRenderer": "!! rendu manquant !!",
+      "hiddenRenderer": "Composant masqué",
+      "visibleOn": "Visible sur les {{device}}",
+      "hiddenOn": "Masqué sur les {{device}}"
+    },
+    "confirm": {
+      "title": "Confirmation",
+      "delete": "Supprimer",
+      "cancel": "Annuler"
+    },
+    "errors": {
+      "title": "Erreur",
+      "request": "Une erreur s'est produite lors de la mise à jour de la mise en page !"
+    }
+  }
+}

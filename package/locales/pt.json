@@ -1,0 +1,87 @@
+{
+  "portal": {
+    "loading": "Carregando…",
+    "empty": "Este modelo está vazio.",
+    "emptyHint": "Este modelo está vazio: use a barra de ferramentas para adicionar uma primeira linha.",
+    "toolbar": {
+      "label": "Barra de ferramentas de layout",
+      "addRow": "Adicionar linha",
+      "addRowHint": "Arraste e solte este botão para posicionar a nova linha, ou clique para adicioná-la ao final da página",
+      "addSlot": "Adicionar bloco",
+      "addSlotHint": "Arraste e solte este botão em uma linha para posicionar o novo bloco, ou clique para exibir o formulário",
+      "portlets": "Componentes",
+      "addPortlet": "Adicionar componente: {{label}}",
+      "addPortletHint": "Arraste e solte este botão em um bloco para posicionar o novo componente",
+      "addOtherPortlet": "Adicionar outro componente…",
+      "device": "Tela selecionada"
+    },
+    "devices": {
+      "xs": "smartphones",
+      "sm": "tablets",
+      "md": "telas médias",
+      "lg": "telas grandes",
+      "xl": "telas muito grandes",
+      "xsLong": "Dispositivo muito pequeno (telefone, < 576px)",
+      "smLong": "Dispositivo pequeno (tablet, ≥ 576px)",
+      "mdLong": "Tela média (≥ 768px)",
+      "lgLong": "Tela grande (≥ 992px)",
+      "xlLong": "Tela muito grande (≥ 1200px)"
+    },
+    "row": {
+      "label": "Linha {{index}}",
+      "move": "Mover linha",
+      "moveLabel": "Mover a linha {{index}} (use as setas)",
+      "delete": "Excluir linha",
+      "deleteConfirm": "Deseja realmente excluir a linha {{index}}?",
+      "cantDelete": "Uma linha que contém componentes não pode ser excluída!",
+      "empty": "Solte um bloco aqui"
+    },
+    "slot": {
+      "move": "Mover bloco",
+      "moveLabel": "Mover o bloco {{name}} (use as setas)",
+      "width": "Largura do bloco (colunas)",
+      "hide": "Ocultar bloco",
+      "show": "Mostrar bloco",
+      "invisible": "Este bloco não está visível",
+      "collapse": "Recolher bloco",
+      "expand": "Expandir bloco",
+      "edit": "Editar propriedades do bloco",
+      "delete": "Excluir bloco",
+      "deleteConfirm": "Deseja realmente excluir o bloco « {{name}} »?",
+      "cantDelete": "Um bloco que contém componentes não pode ser excluído!",
+      "empty": "Solte um componente aqui",
+      "resize": "Largura do bloco {{name}}",
+      "resizeHint": "Arraste para redimensionar o bloco, ou use as setas",
+      "offset": "Deslocamento do bloco (colunas)",
+      "shift": "Deslocamento do bloco {{name}}",
+      "offsetHint": "Arraste para deslocar o bloco, ou use as setas"
+    },
+    "portlet": {
+      "unknown": "Componente desconhecido",
+      "move": "Mover componente",
+      "moveLabel": "Mover o componente {{label}} (use as setas)",
+      "invisible": "Este componente está oculto",
+      "overridden": "As configurações deste componente não são as do modelo original",
+      "notInherited": "Este componente redefine as propriedades do modelo de apresentação",
+      "collapse": "Recolher componente",
+      "expand": "Expandir componente",
+      "edit": "Editar propriedades do componente",
+      "delete": "Excluir componente",
+      "deleteConfirm": "Deseja realmente excluir este componente?",
+      "renderer": "Renderização:",
+      "missingRenderer": "!! renderização ausente !!",
+      "hiddenRenderer": "Componente oculto",
+      "visibleOn": "Visível em {{device}}",
+      "hiddenOn": "Oculto em {{device}}"
+    },
+    "confirm": {
+      "title": "Confirmação",
+      "delete": "Excluir",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "title": "Erro",
+      "request": "Ocorreu um erro ao atualizar o layout da página!"
+    }
+  }
+}

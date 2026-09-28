@@ -1,0 +1,402 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// PyAMS_portal stylesheet (pyams_portal extension).
+//
+// Compiled by Vite (?inline) and injected at runtime into a <style> element by
+// the PyAMS_portal components.
+//
+// All rules should be prefixed with their component name to prevent any style
+// leaking into the MyAMS host application.
+//
+// Colours, spacings and radii should be read from the Bootstrap CSS custom
+// properties, so the components follow the active MyAMS theme.
+// ─────────────────────────────────────────────────────────────────────────────
+
+// ─── pyams_portal.page ───────────────────────────────────────────────────────
+
+$portal-marker-size: 4px;
+
+.portal-page {
+
+    // Width of the edited page, simulating the selected device.
+    &__layout {
+        width:     100%;
+        margin:    0 auto;
+        padding:   0.5rem;
+        border:    var(--bs-border-width, 1px) dashed var(--bs-border-color);
+        transition: max-width 0.2s ease-in-out;
+
+        &--xs { max-width: 420px; }
+        &--sm { max-width: 576px; }
+        &--md { max-width: 768px; }
+        &--lg { max-width: 992px; }
+        &--xl { max-width: 1200px; }
+    }
+
+    &__rows {
+        display:        flex;
+        flex-direction: column;
+        gap:            0.5rem;
+        min-height:     3rem;
+    }
+
+    &__empty {
+        border:        var(--bs-border-width, 1px) dashed var(--bs-border-color);
+        border-radius: var(--bs-border-radius, 0.375rem);
+    }
+
+    // Drag handles and header actions.
+    //
+    // MyAMS sets a light `--bs-btn-hover-color` on every `.btn`, which makes
+    // icon buttons fade out when hovered: the Bootstrap button variables are
+    // therefore redefined here (with a higher specificity), so that hovering
+    // an action only makes it stand out.
+    .btn.portal-page__handle,
+    .btn.portal-page__action {
+        --bs-btn-padding-x:           0.125rem;
+        --bs-btn-padding-y:           0;
+        --bs-btn-color:               var(--bs-secondary-color);
+        --bs-btn-hover-color:         var(--bs-emphasis-color);
+        --bs-btn-active-color:        var(--bs-emphasis-color);
+        --bs-btn-disabled-color:      var(--bs-secondary-color);
+        --bs-btn-hover-bg:            transparent;
+        --bs-btn-active-bg:           transparent;
+        --bs-btn-border-color:        transparent;
+        --bs-btn-hover-border-color:  transparent;
+        --bs-btn-active-border-color: transparent;
+        --bs-btn-focus-box-shadow:    none;
+
+        line-height:     1;
+        border:          0;
+        text-decoration: none;
+        opacity:         1;
+
+        &:hover,
+        &:active {
+            color: var(--bs-primary);
+        }
+        &:focus-visible {
+            outline:        2px solid var(--bs-focus-ring-color, var(--bs-primary));
+            outline-offset: 1px;
+        }
+    }
+
+    .btn.portal-page__handle {
+        cursor: grab;
+    }
+
+    .btn.portal-page__action--danger {
+        --bs-btn-hover-color:  var(--bs-danger) !important;
+        --bs-btn-active-color: var(--bs-danger) !important;
+    }
+
+    &__actions {
+        display:     inline-flex;
+        flex-wrap:   nowrap;
+        align-items: center;
+        margin-left: auto;
+    }
+
+    &__flag {
+        margin: 0 0.125rem;
+    }
+
+    &__spin svg {
+        animation: portal-page-spin 1s linear infinite;
+    }
+
+    // Drop position markers.
+    &__marker {
+        flex:          0 0 auto;
+        background:    var(--bs-primary);
+        border-radius: $portal-marker-size;
+        pointer-events: none;
+
+        &--horizontal {
+            width:  100%;
+            height: $portal-marker-size;
+        }
+
+        &--vertical {
+            width:   $portal-marker-size;
+            padding: 0;
+            margin:  0 calc(#{$portal-marker-size} / -2);
+            align-self: stretch;
+            min-height: 3rem;
+        }
+    }
+}
+
+@keyframes portal-page-spin {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+// ─── Toolbar ─────────────────────────────────────────────────────────────────
+
+.portal-toolbar {
+
+    &__button {
+        display:         inline-flex;
+        align-items:     center;
+        justify-content: center;
+        min-width:       2.75rem;
+        min-height:      2.75rem;
+
+        &[draggable='true'] {
+            cursor: grab;
+        }
+    }
+
+    // Same reason as for the header actions: the MyAMS `.btn` hover colour
+    // must not fade the toolbar buttons out.
+    .btn.portal-toolbar__button.btn-secondary {
+        --bs-btn-color:        var(--bs-white, #fff);
+        --bs-btn-hover-color:  var(--bs-white, #fff);
+        --bs-btn-active-color: var(--bs-white, #fff);
+    }
+
+    .btn.portal-toolbar__button.btn-light {
+        --bs-btn-color:        var(--bs-body-color);
+        --bs-btn-hover-color:  var(--bs-emphasis-color);
+        --bs-btn-active-color: var(--bs-emphasis-color);
+    }
+
+    &__image {
+        max-width:  2rem;
+        max-height: 2rem;
+    }
+
+    &__device .form-select {
+        width: auto;
+    }
+}
+
+// ─── Rows ────────────────────────────────────────────────────────────────────
+
+.portal-row {
+    display:       flex;
+    align-items:   stretch;
+    gap:           0.25rem;
+    padding:       0.25rem;
+    background:    var(--bs-tertiary-bg);
+    border:        var(--bs-border-width, 1px) solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius, 0.375rem);
+
+    &--dragging {
+        opacity: 0.4;
+    }
+
+    &__gutter {
+        display:        flex;
+        flex-direction: column;
+        align-items:    center;
+        gap:            0.25rem;
+        flex:           0 0 auto;
+        padding-top:    0.125rem;
+    }
+
+    &__slots {
+        flex:        1 1 auto;
+        min-height:  3rem;
+        margin:      0;
+        align-items: flex-start;
+        max-width:   calc(100% - 1.5rem);
+    }
+
+    &__slots--active {
+        outline:        1px dashed var(--bs-primary-border-subtle, var(--bs-primary));
+        outline-offset: -1px;
+    }
+
+    &__empty {
+        display:     flex;
+        align-items: center;
+        min-height:  2.5rem;
+    }
+}
+
+// ─── Slots ───────────────────────────────────────────────────────────────────
+
+.portal-slot {
+    position:          relative;
+    margin-top:        0.15em;
+    margin-bottom:     0.15em;
+    padding-right:     0.1em;
+
+    &__inner {
+        height:        100%;
+        background:    var(--bs-body-bg);
+        border:        var(--bs-border-width, 1px) solid var(--bs-border-color);
+        border-radius: var(--bs-border-radius-sm, 0.25rem);
+    }
+
+    &__header {
+        gap:           0.125rem;
+        padding:       0.125rem 0.35rem;
+        font-weight:   600;
+        background:    var(--bs-secondary-bg);
+        border-bottom: var(--bs-border-width, 1px) solid var(--bs-border-color);
+        cursor:        default;
+
+        &[draggable='true'] {
+            cursor: grab;
+        }
+    }
+
+    &__width {
+        font-weight: normal;
+    }
+
+    &__portlets {
+        display:        flex;
+        flex-direction: column;
+        gap:            0.25rem;
+        min-height:     2.5rem;
+        padding:        0.25rem;
+        transition:     background-color 0.15s ease-in-out;
+
+        &--active {
+            background: var(--bs-primary-bg-subtle);
+        }
+
+        &--hover {
+            background: var(--bs-info-bg-subtle);
+        }
+    }
+
+    &__empty {
+        padding: 0.25rem;
+    }
+
+    &--collapsed &__header {
+        border-bottom: 0;
+    }
+
+    &--invisible &__portlets {
+        opacity: 0.5;
+    }
+
+    &--dragging {
+        opacity: 0.4;
+    }
+
+    &--resizing &__inner,
+    &--shifting &__inner {
+        border-color: var(--bs-primary);
+    }
+
+    // Empty columns of the offset, displayed as a hatched area on the left of
+    // the slot: its width is the offset relative to the slot width, both
+    // provided as CSS custom properties by the component.
+    &--offset::before {
+        content:         '';
+        position:        absolute;
+        top:             0;
+        right:           100%;
+        bottom:          0;
+        box-sizing:      border-box;
+        width:           calc(100% * var(--portal-slot-offset) / var(--portal-slot-width));
+        padding:         0 calc(var(--bs-gutter-x, 0.5rem) * 0.5);
+        background:      repeating-linear-gradient(
+                             -45deg,
+                             var(--bs-border-color) 0 1px,
+                             transparent 1px 8px
+                         );
+        background-clip: content-box;
+        pointer-events:  none;
+    }
+
+    &--shifting::before {
+        background: repeating-linear-gradient(
+                        -45deg,
+                        var(--bs-primary-border-subtle, var(--bs-primary)) 0 1px,
+                        transparent 1px 8px
+                    );
+        background-clip: content-box;
+    }
+
+    // Right edge used to resize the slot, left edge used to shift it (offset).
+    &__resizer,
+    &__shifter {
+        position: absolute;
+        top:      0;
+        bottom:   0;
+        width:    8px;
+        cursor:   ew-resize;
+        z-index:  1;
+        touch-action: none;
+
+        &:hover,
+        &:focus-visible {
+            background: var(--bs-primary);
+            opacity:    0.5;
+            outline:    none;
+        }
+    }
+
+    &__resizer {
+        right: calc(var(--bs-gutter-x, 0.5rem) * 0.5 - 4px);
+    }
+
+    &__shifter {
+        left: calc(var(--bs-gutter-x, 0.5rem) * 0.5 - 4px);
+
+        &:hover,
+        &:focus-visible {
+            background: var(--bs-info);
+        }
+    }
+
+    &__offset {
+        font-weight: normal;
+    }
+}
+
+// ─── Portlets ────────────────────────────────────────────────────────────────
+
+.portal-portlet {
+    background:    var(--bs-body-bg);
+    border:        var(--bs-border-width, 1px) solid var(--bs-border-color-translucent);
+    border-radius: var(--bs-border-radius-sm, 0.25rem);
+
+    &__header {
+        gap:        0.125rem;
+        padding:    0.125rem 0;
+        background: var(--bs-primary-bg-subtle, var(--bs-tertiary-bg));
+
+        &[draggable='true'] {
+            cursor: grab;
+        }
+    }
+
+    &__label {
+        font-size: 0.875em;
+    }
+
+    &__body {
+        padding:   0.25rem;
+        font-size: 0.875em;
+        overflow:  hidden;
+    }
+
+    &__device + &__device {
+        margin-left: 0.125rem;
+    }
+
+    &__preview {
+        overflow-wrap: anywhere;
+
+        img {
+            max-width: 100%;
+            height:    auto;
+        }
+    }
+
+    &--invisible &__body {
+        opacity: 0.6;
+    }
+
+    &--dragging {
+        opacity: 0.4;
+    }
+}

@@ -1,0 +1,87 @@
+{
+  "portal": {
+    "loading": "Cargando…",
+    "empty": "Esta plantilla está vacía.",
+    "emptyHint": "Esta plantilla está vacía: utilice la barra de herramientas para añadir una primera fila.",
+    "toolbar": {
+      "label": "Barra de herramientas de diseño",
+      "addRow": "Añadir fila",
+      "addRowHint": "Arrastre y suelte este botón para colocar la nueva fila, o haga clic para añadirla al final de la página",
+      "addSlot": "Añadir bloque",
+      "addSlotHint": "Arrastre y suelte este botón en una fila para colocar el nuevo bloque, o haga clic para mostrar el formulario",
+      "portlets": "Componentes",
+      "addPortlet": "Añadir componente: {{label}}",
+      "addPortletHint": "Arrastre y suelte este botón en un bloque para colocar el nuevo componente",
+      "addOtherPortlet": "Añadir otro componente…",
+      "device": "Pantalla seleccionada"
+    },
+    "devices": {
+      "xs": "smartphones",
+      "sm": "tabletas",
+      "md": "pantallas medianas",
+      "lg": "pantallas grandes",
+      "xl": "pantallas muy grandes",
+      "xsLong": "Dispositivo muy pequeño (teléfono, < 576px)",
+      "smLong": "Dispositivo pequeño (tableta, ≥ 576px)",
+      "mdLong": "Pantalla mediana (≥ 768px)",
+      "lgLong": "Pantalla grande (≥ 992px)",
+      "xlLong": "Pantalla muy grande (≥ 1200px)"
+    },
+    "row": {
+      "label": "Fila {{index}}",
+      "move": "Mover fila",
+      "moveLabel": "Mover la fila {{index}} (use las flechas)",
+      "delete": "Eliminar fila",
+      "deleteConfirm": "¿Realmente desea eliminar la fila {{index}}?",
+      "cantDelete": "¡No se puede eliminar una fila que contiene componentes!",
+      "empty": "Suelte un bloque aquí"
+    },
+    "slot": {
+      "move": "Mover bloque",
+      "moveLabel": "Mover el bloque {{name}} (use las flechas)",
+      "width": "Ancho del bloque (columnas)",
+      "hide": "Ocultar bloque",
+      "show": "Mostrar bloque",
+      "invisible": "Este bloque no es visible",
+      "collapse": "Contraer bloque",
+      "expand": "Expandir bloque",
+      "edit": "Editar propiedades del bloque",
+      "delete": "Eliminar bloque",
+      "deleteConfirm": "¿Realmente desea eliminar el bloque « {{name}} »?",
+      "cantDelete": "¡No se puede eliminar un bloque que contiene componentes!",
+      "empty": "Suelte un componente aquí",
+      "resize": "Ancho del bloque {{name}}",
+      "resizeHint": "Arrastre para redimensionar el bloque, o use las flechas",
+      "offset": "Desplazamiento del bloque (columnas)",
+      "shift": "Desplazamiento del bloque {{name}}",
+      "offsetHint": "Arrastre para desplazar el bloque, o use las flechas"
+    },
+    "portlet": {
+      "unknown": "Componente desconocido",
+      "move": "Mover componente",
+      "moveLabel": "Mover el componente {{label}} (use las flechas)",
+      "invisible": "Este componente está oculto",
+      "overridden": "La configuración de este componente no es la de la plantilla original",
+      "notInherited": "Este componente redefine las propiedades de la plantilla de presentación",
+      "collapse": "Contraer componente",
+      "expand": "Expandir componente",
+      "edit": "Editar propiedades del componente",
+      "delete": "Eliminar componente",
+      "deleteConfirm": "¿Realmente desea eliminar este componente?",
+      "renderer": "Renderizado:",
+      "missingRenderer": "!! renderizado ausente !!",
+      "hiddenRenderer": "Componente oculto",
+      "visibleOn": "Visible en {{device}}",
+      "hiddenOn": "Oculto en {{device}}"
+    },
+    "confirm": {
+      "title": "Confirmación",
+      "delete": "Eliminar",
+      "cancel": "Cancelar"
+    },
+    "errors": {
+      "title": "Error",
+      "request": "¡Se produjo un error al actualizar el diseño de la página!"
+    }
+  }
+}
