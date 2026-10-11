@@ -11,7 +11,6 @@ JSON configuration examples).
 | Registry key | Component | Documentation |
 | --- | --- | --- |
 | `pyams_portal.page` | Portal template layout editor (rows, slots and portlets) | [portal-page.md](portal-page.md) |
-| `form.bootstrap-devices` | Bootstrap devices visibility form field | [bootstrap-devices.md](bootstrap-devices.md) |
 
 ## Reading a component page
 
@@ -40,11 +39,14 @@ Every page follows the same layout:
 1. Create it in `package/components/<name>/` and export it from `package/components/index.ts`;
    the exposed module must call `registerTranslations()` itself (the host only evaluates it).
 2. Register it in `package/index.ts` with
-   `ComponentRegistry.register('pyams_portal.<name>', …, EXTENSION_NAME, '…')`.
+   `ComponentRegistry.register('pyams_portal.<name>', …, EXTENSION_NAME, '…')` (form fields use a
+   `form.<type>` key and expose a static `getSubmittedValues` serializer).
 3. Expose it in `vite.config.ts` (`exposes: { './<Name>': './package/components/<name>/<Name>' }`).
 4. Declare it on the Python side (Fanstatic `Resource` on `dev/remoteEntry.js` /
    `prod/remoteEntry.js`, and an `IComponentRegistration` utility mapping `./<Name>` to
-   `pyams_portal.<name>`, as done in `pyams_content/zmi/__init__.py`).
+   `pyams_portal.<name>`, as done in `src/pyams_portal/zmi/__init__.py`).
+5. Add its tests (including an `extension-entry-*.test.tsx` checking the translations registration),
+   its reference page in this directory and its entry in the table above and in `SPEC.md`.
 
 Always import the MyAMS core from `@myams/core/all` (resolved at runtime by `shims/myams-core-shim.mjs`
 from `window.__myams_shared__`); its types are declared in `package/types/myams-core.d.ts`.

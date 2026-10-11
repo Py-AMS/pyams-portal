@@ -44,8 +44,7 @@ export default defineConfig(({ mode }) => {
         // (appel de `registerTranslations()`), car le host n'évalue que ce module.
         // Exemple : './MyComponent': './package/components/my-component/MyComponent',
         exposes: {
-            './PortalPage': './package/components/portal-page/PortalPage',
-            './BootstrapDevicesField': './package/components/bootstrap-devices/BootstrapDevicesField',
+            './PortalPage': './package/components/portal-page/PortalPage'
         },
         shared: {},
         // Les déclarations TypeScript (@mf-types) ne servent qu'aux

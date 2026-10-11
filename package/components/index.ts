@@ -8,6 +8,4 @@
 
 export { PortalPage, DEFAULT_RELOAD_EVENT } from './portal-page/PortalPage';
 export { parsePortletPreview } from './portal-page/preview';
-export { BootstrapDevicesField, normalizeDevices } from './bootstrap-devices/BootstrapDevicesField';
-export type { BootstrapDevicesFieldProps } from './bootstrap-devices/BootstrapDevicesField';
 export { DEVICES, DEVICE_ICONS } from './common/devices';

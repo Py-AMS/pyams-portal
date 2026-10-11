@@ -26,6 +26,24 @@ export type SlotOffsets = Partial<Record<BootstrapDevice, number>>;
 /** Visibility of a portlet on each device. */
 export type DevicesVisibility = Partial<Record<BootstrapDevice, boolean>>;
 
+/** Thumbnail selection and width (in grid columns, 0 to 12) of a device. */
+export interface ThumbnailSelection {
+    selection?: string | null;
+    cols?: number | null;
+}
+
+/** Thumbnail selection of each device (`form.bootstrap-thumbnails` field value). */
+export type DevicesThumbnails = Partial<Record<BootstrapDevice, ThumbnailSelection>>;
+
+/** Option of the `form.bootstrap-thumbnails` field selection. */
+export interface ThumbnailSelectionOption {
+    value: string;
+    label: string;
+}
+
+/** Parts edited by the `form.bootstrap-thumbnails` field. */
+export type ThumbnailsFieldMode = 'selection' | 'cols' | 'both';
+
 
 /** Portlet (component) placed in a slot. */
 export interface PortalPortlet {

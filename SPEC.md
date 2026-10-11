@@ -30,6 +30,8 @@ built and loaded exactly like the extensions shipped with it, and like `pyams_co
 pyams_portal/
 ├── package/                        # TypeScript sources of the extension
 │   ├── components/
+│   │   ├── common/
+│   │   │   └── devices.ts          # Bootstrap devices and their icons (shared)
 │   │   └── portal-page/            # `pyams_portal.page` — template layout editor
 │   │       ├── PortalPage.tsx      # Registered component: state, server calls, drag & drop
 │   │       ├── PortalToolbar.tsx   # Toolbar (new row / slot / portlets, device selector)
@@ -80,20 +82,9 @@ the host: nothing of the core, and no second copy of React, ends up in the bundl
 | Registry key | Role | Exposed as | Status |
 | --- | --- | --- | --- |
 | `pyams_portal.page` | Portal template layout editor (rows, slots, portlets) | `./PortalPage` | ✅ |
-| `form.bootstrap-devices` | Bootstrap devices visibility form field | `./BootstrapDevicesField` | ✅ (not yet declared on the server) |
 
 The sub-components (`PortalToolbar`, `PortalRow`, `PortalSlot`, `PortalPortlet`) are internal and
 **not** registered: they cannot be instantiated from a JSON configuration.
-
-### `form.bootstrap-devices`
-
-Full reference: [`docs/components/bootstrap-devices.md`](docs/components/bootstrap-devices.md).
-
-A form field (hence the `form.*` registry key, used as-is by the core `FormField`) rendering a
-switch per Bootstrap device on a single line. Its static `getSubmittedValues` serializer always
-submits `{name}-empty-marker=1`, plus `{name}-{device}=on` for each selected device, as expected by
-the PyAMS `BootstrapDevicesBooleanWidget`. Devices and their icons are shared with the page editor
-(`package/components/common/devices.ts`).
 
 ### `pyams_portal.page`
 
@@ -315,17 +306,18 @@ stale closure.
 
 ### The package entry point is not evaluated by the host
 
-The host calls `container.get('./PortalPage')`, which evaluates the exposed module only:
-`PortalPage.tsx` calls `registerTranslations()` and injects its stylesheet by itself.
-`tests/extension-entry.test.tsx` guards against this regression.
+The host calls `container.get('./PortalPage')`, which evaluates the exposed module only: each of them calls
+`registerTranslations()` by itself, and `PortalPage.tsx` also injects its stylesheet.
+`tests/extension-entry*.test.tsx` guard against this regression, one test file per exposed module.
 
 ## Server-side integration
 
 The Python side must:
 
 1. declare the Fanstatic resources on `dev/remoteEntry.js` / `prod/remoteEntry.js` and an
-   `IComponentRegistration` utility mapping `./PortalPage` to `pyams_portal.page` (as done in
-   `pyams_content/zmi/__init__.py`);
+   `IComponentRegistration` utility mapping each exposed module to its registry key
+   (`./PortalPage` → `pyams_portal.page`), as done in
+   `src/pyams_portal/zmi/__init__.py`;
 2. provide the component configuration (`{ "component": "pyams_portal.page", "props": { … } }`),
    typically through an `IUIConfiguration` adapter of the template layout view; the props are
    camelized by the server;
@@ -339,7 +331,11 @@ Everything stated in the MyAMS.js `SPEC.md` applies. Specific to this package:
 - **Files**: components in `PascalCase.tsx` under `package/components/{area}/`; pure helpers in
   `camelCase.ts`, colocated with their component; public types in `package/types/`, always
   exported; tests under `tests/`.
-- **Registry keys**: `pyams_portal.{name}`, with `@pyams/portal` as `source`.
+- **Registry keys**: `pyams_portal.{name}`, with `@pyams/portal` as `source`; form fields use the
+  `form.{type}` key instead, which the core `FormField` resolves from the field `type`.
+- **Form fields**: they expose a static `getSubmittedValues` serializer reproducing the wire format
+  of the matching PyAMS widget (including its `{name}-empty-marker` input), and accept a
+  `defaultValue` used when the field has no value.
 - **i18n**: `registerTranslations()` is called from every exposed module, in the 8 languages of the
   MyAMS core (`en`, `fr`, `es`, `de`, `zh`, `hi`, `ar`, `pt`); all keys live under `portal.*`, and
   `tests/i18n.test.tsx` enforces their parity across locales.
