@@ -8,8 +8,8 @@
 |              |                                                        |
 |--------------|--------------------------------------------------------|
 | Registry key | `pyams_portal.page`                                    |
-| Source       | `package/components/portal-page/PortalPage.tsx`        |
-| Types        | `package/types/portal.ts`                              |
+| Source       | `components/package/components/portal-page/PortalPage.tsx`        |
+| Types        | `components/package/types/portal.ts`                              |
 | Category     | Extension                                              |
 | Package      | `@pyams/portal`                                        |
 | Exposed as   | `./PortalPage` (Module Federation)                     |
@@ -117,7 +117,7 @@ A payload without `id` reloads every page editor; `rows` and `toolbarPortlets` a
 
 ## Styling
 
-The styles live in `package/styles/PyAMS_portal.scss`, imported as a string and injected once as a
+The styles live in `components/package/styles/PyAMS_portal.scss`, imported as a string and injected once as a
 `<style id="pyams-portal-styles">` element. Colours, borders and radii are read from the Bootstrap
 CSS custom properties.
 

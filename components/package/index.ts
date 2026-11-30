@@ -16,7 +16,7 @@
 
 import { ComponentRegistry } from '@myams/core/all';
 
-import { BootstrapDevicesField, BootstrapDevicesThumbnailsField, PortalPage } from './components';
+import { PortalPage } from './components';
 import { registerTranslations } from './i18n';
 
 /** Languages shipped with this extension (mirrors the MyAMS core list). */
@@ -26,7 +26,7 @@ export const SUPPORTED_LANGUAGES = ['en', 'fr', 'es', 'de', 'zh', 'hi', 'ar', 'p
 export const EXTENSION_NAME = '@pyams/portal';
 
 // Register translations as soon as the extension loads
-registerTranslations();
+void registerTranslations();
 
 ComponentRegistry.register(
     'pyams_portal.page',

@@ -1,19 +1,40 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { federation } from '@module-federation/vite';
 import path from 'node:path';
 import pkg from './package.json' with { type: 'json' };
+import { formatStats, precompressDirectory } from './components/scripts/precompress.mjs';
 
 // ─── Chemin vers les shims MyAMS (copie locale ou sous-module git) ────────────
 // Pour un projet externe : copier le dossier _shared depuis myams_js/packages/extensions/_shared/
 // ou pointer vers celui-ci si le monorepo est disponible en local.
-const sharedDir = path.resolve(__dirname, 'shims');
+const sharedDir = path.resolve(__dirname, 'components/shims');
 
 // Répertoire de sortie dans le package Python (ressources Fanstatic)
 const staticDir = path.resolve(__dirname, 'src/pyams_portal/zmi/resources');
 
+/**
+ * Pré-compression (Brotli + gzip) du build de production, une fois tous les fichiers
+ * écrits : un serveur frontal (nginx `brotli_static` / `gzip_static`…) peut ainsi les
+ * servir directement, sans compression à la volée.
+ */
+function precompressPlugin(dir: string): Plugin {
+  return {
+    name: 'pyams-precompress',
+    apply: 'build',
+    closeBundle: {
+      sequential: true,
+      order: 'post',
+      handler() {
+        console.log(formatStats(path.relative(process.cwd(), dir), precompressDirectory(dir)));
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const isProd = mode === 'production';
   const suffix = isProd ? '.min' : '';
+  const outDir = path.join(staticDir, isProd ? 'prod' : 'dev');
 
   return {
     define: {
@@ -42,16 +63,16 @@ export default defineConfig(({ mode }) => {
         // Composants exposés au host MyAMS (clé Module Federation → module source).
         // Chaque module exposé doit enregistrer lui-même les traductions de l'extension
         // (appel de `registerTranslations()`), car le host n'évalue que ce module.
-        // Exemple : './MyComponent': './package/components/my-component/MyComponent',
+        // Exemple : './MyComponent': './components/package/components/my-component/MyComponent',
         exposes: {
-            './PortalPage': './package/components/portal-page/PortalPage'
+            './PortalPage': './components/package/components/portal-page/PortalPage'
         },
         shared: {},
-        // Les déclarations TypeScript (@mf-types) ne servent qu'aux
-        // développeurs consommant le remote : inutiles — et indésirables —
-        // dans les ressources publiées en production.
-        dts: !isProd,
+        // Les déclarations TypeScript (@mf-types) ne servent qu'aux développeurs
+        // consommant le remote : elles ne sont générées dans aucun mode.
+        dts: false,
       }),
+      ...(isProd ? [precompressPlugin(outDir)] : []),
     ],
     css: {
       preprocessorOptions: {
@@ -65,14 +86,14 @@ export default defineConfig(({ mode }) => {
       // `vite build` minifie toujours par défaut, quel que soit le mode :
       // il faut donc désactiver explicitement la minification en mode développement.
       minify: isProd,
-      outDir: path.join(staticDir, isProd ? 'prod' : 'dev'),
+      outDir,
       emptyOutDir: true,
       // Pas de sourcemaps en production : la librairie Fanstatic expose
       // publiquement tout le dossier 'resources', ce qui rendrait le code
       // source TypeScript téléchargeable.
       sourcemap: !isProd,
       lib: {
-        entry: './package/index.ts',
+        entry: './components/package/index.ts',
         formats: ['es'],
         fileName: `pyams-portal-${pkg.version}${suffix}`,
       },

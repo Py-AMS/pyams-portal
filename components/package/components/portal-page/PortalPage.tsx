@@ -89,7 +89,7 @@ import styles from '../../styles/PyAMS_portal.scss?inline';
 // Register the translations as soon as *this* module loads: the host resolves
 // the component through the Module Federation container, which evaluates this
 // file and its imports — never `package/index.ts`.
-registerTranslations();
+void registerTranslations();
 
 
 /** Default name of the Event Bus event reloading the page. */

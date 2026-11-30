@@ -28,36 +28,49 @@ built and loaded exactly like the extensions shipped with it, and like `pyams_co
 
 ```
 pyams_portal/
-├── package/                        # TypeScript sources of the extension
-│   ├── components/
-│   │   ├── common/
-│   │   │   └── devices.ts          # Bootstrap devices and their icons (shared)
-│   │   └── portal-page/            # `pyams_portal.page` — template layout editor
-│   │       ├── PortalPage.tsx      # Registered component: state, server calls, drag & drop
-│   │       ├── PortalToolbar.tsx   # Toolbar (new row / slot / portlets, device selector)
-│   │       ├── PortalRow.tsx       # A row
-│   │       ├── PortalSlot.tsx      # A slot (block), with its resize and offset handles
-│   │       ├── PortalPortlet.tsx   # A portlet (component)
-│   │       ├── parts.tsx           # Shared building blocks (action button, drop marker)
-│   │       ├── context.ts          # React context shared by the sub-components
-│   │       ├── layout.ts           # Pure layout model (immutable operations, request payloads)
-│   │       ├── preview.ts          # Parser of the legacy portlets previews
-│   │       ├── dnd.ts              # Drag & drop helpers (sources, targets, insertion index)
-│   │       └── api.ts              # Server interactions (ApiClient, modals, confirmations)
-│   ├── locales/                    # Translation bundles (8 languages)
-│   ├── styles/PyAMS_portal.scss    # SCSS, injected at runtime (?inline)
-│   ├── types/                      # Public types (portal.ts) + ambient declarations
-│   ├── i18n.ts                     # registerTranslations()
-│   └── index.ts                    # Library entry point — registers the components
-├── shims/                          # Copy of myams_js/packages/extensions/_shared
-├── tests/                          # Vitest + React Testing Library
-├── docs/components/                # Per-component API reference
+├── components/                        # All MyAMS.js components sources (JS extension)
+│   ├── package/                       # TypeScript sources of the extension
+│   │   ├── components/
+│   │   │   ├── common/
+│   │   │   │   └── devices.ts         # Bootstrap devices and their icons (shared)
+│   │   │   └── portal-page/           # `pyams_portal.page` — template layout editor
+│   │   │       ├── PortalPage.tsx     # Registered component: state, server calls, drag & drop
+│   │   │       ├── PortalToolbar.tsx  # Toolbar (new row / slot / portlets, device selector)
+│   │   │       ├── PortalRow.tsx      # A row
+│   │   │       ├── PortalSlot.tsx     # A slot (block), with its resize and offset handles
+│   │   │       ├── PortalPortlet.tsx  # A portlet (component)
+│   │   │       ├── parts.tsx          # Shared building blocks (action button, drop marker)
+│   │   │       ├── context.ts         # React context shared by the sub-components
+│   │   │       ├── layout.ts          # Pure layout model (immutable operations, request payloads)
+│   │   │       ├── preview.ts         # Parser of the legacy portlets previews
+│   │   │       ├── dnd.ts             # Drag & drop helpers (sources, targets, insertion index)
+│   │   │       └── api.ts             # Server interactions (ApiClient, modals, confirmations)
+│   │   ├── locales/                   # Translation bundles (8 languages)
+│   │   ├── styles/PyAMS_portal.scss   # SCSS, injected at runtime (?inline)
+│   │   ├── types/                     # Public types (portal.ts) + ambient declarations
+│   │   ├── i18n.ts                    # registerTranslations()
+│   │   └── index.ts                   # Library entry point — registers the components
+│   ├── scripts/                       # Build scripts (pre-compression)
+│   ├── shims/                         # Copy of myams_js/packages/extensions/_shared
+│   └── tests/                         # Vitest + React Testing Library
+├── docs/components/                   # Per-component API reference
 └── src/pyams_portal/zmi/resources/{dev,prod}/   # Build output (Fanstatic)
 ```
 
 The build output goes into the **Python package resources**, so the bundles are served by
 Fanstatic. The `remoteUrl` of the extension must point to `remoteEntry.js` (the Module Federation
 container), never to the library bundle `pyams-portal-<version>.js`.
+
+#### Build and distribution
+
+- The production build is minified, has no source maps and is pre-compressed (Brotli + gzip,
+  `components/scripts/precompress.mjs`, a copy of the MyAMS.js script); Module Federation type
+  declarations are not generated (`dts: false`).
+- The `pyams_portal` wheel only ships `prod/`; the `dev/` build is distributed in the `pyams_portal_dev`
+  package (`packaging/dev/`, built with `python -m build packaging/dev`) and installed through the
+  `pyams_portal[dev]` extra.
+- The Fanstatic resource is declared with `myams_js.build_resource(..., library=library)`: when
+  `dev/` is not installed, the production build is used in every mode.
 
 The legacy jQuery implementation (`src/pyams_portal/zmi/resources/js/layout.js`, MyAMS v1/v2) is
 kept for the classic ZMI; the React component is its MyAMS v3 counterpart and relies on **the very
@@ -66,16 +79,17 @@ same server API and data structure**, which are left untouched.
 ### Shared modules — the core is never re-bundled
 
 `vite.config.ts` aliases `@myams/core/all` (and React, ReactDOM, i18next, react-i18next) onto the
-shims of `shims/`, which re-export the members of the global `window.__myams_shared__` published by
+shims of `components/shims/`, which re-export the members of the global `window.__myams_shared__` published by
 the host: nothing of the core, and no second copy of React, ends up in the bundle.
 
 - **Always import from `@myams/core/all`**, never from `@myams/core`.
 - **Only what the shim re-exports is available.** The members used by this package are `ApiClient`,
   `ComponentRegistry`, `CustomActionRegistry`, `EventBus`, `Icon`, `NavigationHandler`, `Tooltip`.
-- `package/types/myams-core.d.ts` is a hand-written subset of the core API: **keep it in sync** with
+- `components/package/types/myams-core.d.ts` is a hand-written subset of the core API: **keep it in sync** with
   `myams_js/packages/core/src/shared.ts`.
 - Every props interface must be **exported** and **explicitly imported**: the Module Federation DTS
-  plugin only compiles the exposed entry points (`#TYPE-001` otherwise).
+  plugin (currently disabled, `dts: false`) only compiles the exposed entry points (`#TYPE-001`
+  otherwise).
 
 ## Components
 
@@ -308,13 +322,13 @@ stale closure.
 
 The host calls `container.get('./PortalPage')`, which evaluates the exposed module only: each of them calls
 `registerTranslations()` by itself, and `PortalPage.tsx` also injects its stylesheet.
-`tests/extension-entry*.test.tsx` guard against this regression, one test file per exposed module.
+`components/tests/extension-entry*.test.tsx` guard against this regression, one test file per exposed module.
 
 ## Server-side integration
 
 The Python side must:
 
-1. declare the Fanstatic resources on `dev/remoteEntry.js` / `prod/remoteEntry.js` and an
+1. declare the Fanstatic resource with `build_resource('dev/remoteEntry.js', minified='prod/remoteEntry.js', library=library)` and an
    `IComponentRegistration` utility mapping each exposed module to its registry key
    (`./PortalPage` → `pyams_portal.page`), as done in
    `src/pyams_portal/zmi/__init__.py`;
@@ -328,25 +342,26 @@ The Python side must:
 
 Everything stated in the MyAMS.js `SPEC.md` applies. Specific to this package:
 
-- **Files**: components in `PascalCase.tsx` under `package/components/{area}/`; pure helpers in
-  `camelCase.ts`, colocated with their component; public types in `package/types/`, always
-  exported; tests under `tests/`.
+- **Files**: components in `PascalCase.tsx` under `components/package/components/{area}/`; pure helpers in
+  `camelCase.ts`, colocated with their component; public types in `components/package/types/`, always
+  exported; tests under `components/tests/`.
 - **Registry keys**: `pyams_portal.{name}`, with `@pyams/portal` as `source`; form fields use the
   `form.{type}` key instead, which the core `FormField` resolves from the field `type`.
 - **Form fields**: they expose a static `getSubmittedValues` serializer reproducing the wire format
   of the matching PyAMS widget (including its `{name}-empty-marker` input), and accept a
   `defaultValue` used when the field has no value.
 - **i18n**: `registerTranslations()` is called from every exposed module, in the 8 languages of the
-  MyAMS core (`en`, `fr`, `es`, `de`, `zh`, `hi`, `ar`, `pt`); all keys live under `portal.*`, and
-  `tests/i18n.test.tsx` enforces their parity across locales.
+  MyAMS core (`en`, `fr`, `es`, `de`, `zh`, `hi`, `ar`, `pt`); only English is embedded, the other
+  languages are lazy-loaded (`components/shims/extensionRuntime.mjs`); all keys live under `portal.*`, and
+  `components/tests/i18n.test.tsx` enforces their parity across locales.
 - **Tests**: Vitest + React Testing Library (jsdom); `@myams/core/all` and `react-i18next` are
-  replaced by the mocks of `tests/mocks/`. jsdom implements neither `DragEvent` nor `PointerEvent`:
+  replaced by the mocks of `components/tests/mocks/`. jsdom implements neither `DragEvent` nor `PointerEvent`:
   the tests define `clientX`/`clientY` on the fired events and mock `getBoundingClientRect()`.
 
 | Command | Role |
 | --- | --- |
 | `npm run build` | Development **and** production builds |
 | `npm run build:dev` / `npm run build:prod` | A single build |
-| `npm run typecheck` | `tsc --noEmit` over the whole `package/` directory |
+| `npm run typecheck` | `tsc --noEmit` over the whole `components/package/` directory |
 | `npm test` | Unit tests |
 | `npm run test:ci` | Unit tests with LCOV coverage |

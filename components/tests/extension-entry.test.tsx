@@ -16,7 +16,9 @@ import { describe, expect, it, vi } from 'vitest';
 
 const { addResourceBundle } = vi.hoisted(() => ({ addResourceBundle: vi.fn() }));
 
-vi.mock('i18next', () => ({ default: { addResourceBundle } }));
+vi.mock('i18next', () => ({
+    default: { addResourceBundle, on: vi.fn(), emit: vi.fn(), language: 'fr', languages: ['fr', 'en'] },
+}));
 
 // Imported for its side effects only: evaluating the exposed module must be
 // enough to register the translations.
@@ -28,16 +30,16 @@ vi.mock('i18next', () => ({ default: { addResourceBundle } }));
 // `SUPPORTED_LANGUAGES` and with the locale files is covered by `i18n.test.tsx`.
 import '../package/components/portal-page/PortalPage';
 
-const EXPECTED_LANGUAGES = ['en', 'fr', 'es', 'de', 'zh', 'hi', 'ar', 'pt'];
+// Only the embedded English bundle and the active language ('fr') are loaded:
+// the other languages are lazy loaders, never called while they are inactive.
+const EXPECTED_LANGUAGES = ['en', 'fr'];
 
 describe('exposed module `./PortalPage`', () => {
-    it('registers the extension translations on its own evaluation', () => {
-        expect(addResourceBundle).toHaveBeenCalled();
-
-        const registered = new Set(addResourceBundle.mock.calls.map((call) => call[0]));
-        for (const language of EXPECTED_LANGUAGES) {
-            expect(registered.has(language), `language "${language}"`).toBe(true);
-        }
+    it('registers the extension translations on its own evaluation', async () => {
+        await vi.waitFor(() => {
+            const registered = new Set(addResourceBundle.mock.calls.map((call) => call[0]));
+            expect([...registered].sort()).toEqual([...EXPECTED_LANGUAGES].sort());
+        });
     });
 
     it('registers them into the main `translation` namespace, with deep merge', () => {
