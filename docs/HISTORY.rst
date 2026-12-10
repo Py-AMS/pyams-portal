@@ -1,6 +1,10 @@
 Changelog
 =========
 
+3.0.1
+-----
+ - removed local NPM repository references from package-lock.json
+
 3.0.0
 -----
  - full refactoring for PyAMS and MyAMS v3
