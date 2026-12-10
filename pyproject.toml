@@ -16,7 +16,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pyams_portal"
-dynamic = ["version"]
+dynamic = ["version", "optional-dependencies"]
 description = "PyAMS portlets management package"
 readme = {file = "docs/README.rst", content-type = "text/x-rst"}
 license = {text = "ZPL"}
@@ -67,17 +67,6 @@ dependencies = [
     "zope.traversing",
 ]
 
-[project.optional-dependencies]
-# Unminified development build of the MyAMS extension
-dev = ["pyams_portal_dev == 3.0.0"]
-test = [
-    "pyams_catalog",
-    "pyams_form",
-    "pyams_zmi",
-    "pyramid_zcml",
-    "zope.exceptions",
-]
-
 [project.urls]
 Homepage = "https://pyams.readthedocs.io"
 
@@ -104,6 +93,7 @@ include = [
     "/src/",
     "/docs/",
     "/MANIFEST.in",
+    "/hatch_build.py",
 ]
 exclude = [
     "/src/pyams_portal/zmi/resources/dev/",
@@ -118,3 +108,15 @@ artifacts = [
 
 [tool.hatch.version]
 source = "vcs"
+
+# Extras are dynamic (see `hatch_build.py`): the `dev` extra requires the
+# `pyams_portal_dev` distribution of the same version (computed from Git tags),
+# and is added to the static extras declared below.
+[tool.hatch.metadata.hooks.custom.optional-dependencies]
+test = [
+    "pyams_catalog",
+    "pyams_form",
+    "pyams_zmi",
+    "pyramid_zcml",
+    "zope.exceptions",
+]
