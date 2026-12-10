@@ -31,13 +31,13 @@ from zope.schema.fieldproperty import FieldProperty
 from zope.schema.vocabulary import SimpleTerm, SimpleVocabulary
 from zope.traversing.interfaces import ITraversable
 
-from pyams_portal.interfaces import IPortalContext, IPortalPage, IPortalPortletsConfiguration, \
-    IPortalTemplate, IPortlet, IPortletConfiguration, IPortletRenderer, \
-    IPortletRendererSettings, IPortletSettings, MANAGE_TEMPLATE_PERMISSION, PORTLETS_VOCABULARY_NAME
+from pyams_portal.interfaces import HIDDEN_RENDERER_NAME, IPortalContext, IPortalPage, IPortalPortletsConfiguration, \
+    IPortalTemplate, IPortlet, IPortletConfiguration, IPortletRenderer, IPortletSettings, MANAGE_TEMPLATE_PERMISSION, \
+    PORTLETS_VOCABULARY_NAME
 from pyams_portal.utils import get_portal_page
 from pyams_security.interfaces import IViewContextPermissionChecker
 from pyams_utils.adapter import ContextAdapter, adapter_config
-from pyams_utils.factory import factory_config, get_object_factory, is_interface
+from pyams_utils.factory import factory_config, get_object_factory
 from pyams_utils.registry import get_pyramid_registry
 from pyams_utils.request import check_request
 from pyams_utils.vocabulary import vocabulary_config
@@ -55,7 +55,7 @@ class Portlet:
     permission = FieldProperty(IPortlet['permission'])
 
     toolbar_image = None
-    toolbar_css_class = 'fa-edit'
+    toolbar_css_class = 'fa-pencil'
 
     settings_factory = None
 
@@ -151,7 +151,7 @@ class PortletSettings(Persistent, Contained):
     @property
     def visible(self):
         """Visibility getter"""
-        return self._renderer != 'hidden'
+        return self._renderer != HIDDEN_RENDERER_NAME
 
     @property
     def renderer(self):

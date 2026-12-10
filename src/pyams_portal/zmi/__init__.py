@@ -15,6 +15,7 @@
 This module defines base ZMI components.
 """
 
+import os
 from fanstatic import Library, Resource
 from pyramid.renderers import render
 from zope.interface import Interface
@@ -22,15 +23,20 @@ from zope.schema import getFields
 from zope.schema.interfaces import IBool, IChoice
 from zope.schema.vocabulary import getVocabularyRegistry
 
+import pyams_portal
+from myams_js import build_resource
+from myams_js.component import BaseComponentRegistration
+from myams_js.interfaces import IComponentRegistration
 from pyams_i18n.schema import II18nField
 from pyams_layer.interfaces import IPyAMSLayer
-from pyams_portal.interfaces import IPortalContext, IPortalPage, IPortalTemplate, IPortalTemplateConfiguration, \
-    IPortletPreviewer, IPortletSettings, PREVIEW_MODE
+from pyams_portal.interfaces import HIDDEN_RENDERER_NAME, IPortalContext, IPortalPage, IPortalTemplate, \
+    IPortalTemplateConfiguration, IPortletPreviewer, IPortletSettings, PREVIEW_MODE
 from pyams_portal.skin import PortletContentProvider
 from pyams_skin.interfaces import BOOTSTRAP_DEVICES_ICONS, BOOTSTRAP_SIZES
 from pyams_template.template import template_config
 from pyams_utils.adapter import adapter_config
 from pyams_utils.interfaces.text import IHTMLRenderer
+from pyams_utils.registry import utility_config
 from pyams_utils.request import get_annotations
 from pyams_utils.text import text_to_html
 from pyams_utils.traversing import get_parent
@@ -41,15 +47,29 @@ __docformat__ = 'restructuredtext'
 
 from pyams_portal import _  # pylint: disable=ungrouped-imports
 
+
+pkg_dir = os.path.normpath(os.path.join(pyams_portal.__file__, '..', 'zmi', 'resources'))
+
 library = Library('pyams_portal', 'resources')
 
 
-layout_css = Resource(library, 'css/layout.css',
-                      minified='css/layout.min.css')
+# Development build (`dev/`) is provided by the `pyams_portal[dev]` extra: without it,
+# the production build is used in every mode.
+pyams_portal = build_resource('dev/remoteEntry.js',
+                              minified='prod/remoteEntry.js',
+                              library=library)
 
-layout_js = Resource(library, 'js/layout.js',
-                     minified='js/layout.min.js',
-                     depends=(layout_css,))
+@utility_config(name='pyams_portal',
+                provides=IComponentRegistration)
+class PyAMSPortalComponentsRegistration(BaseComponentRegistration):
+    """PyAMS portal components registration"""
+
+    name = '@pyams/portal'
+
+    resource = pyams_portal
+    components = {
+        './PortalPage': 'pyams_portal.page'
+    }
 
 
 #
@@ -102,7 +122,7 @@ class PortletPreviewer(PortletContentProvider):
 
     def render(self, template_name=''):
         """Preview portlet content"""
-        if self.settings.renderer == 'hidden':
+        if self.settings.renderer == HIDDEN_RENDERER_NAME:
             return render('templates/portlet-hidden.pt', {}, request=self.request)
         translate = self.request.localizer.translate
         renderer = self.settings.get_renderer()

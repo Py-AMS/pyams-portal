@@ -329,6 +329,19 @@ class PortalTemplateConfiguration(Persistent, Contained):
         """Set slot width for given device"""
         self.slot_config[slot_name].set_width(width, device)
 
+    def get_slots_offset(self, device=None):
+        """Get slots offset for given device"""
+        result = {}
+        for slot_name, config in self.slot_config.items():
+            result[slot_name] = config.get_offset(device)
+            result[slot_name]['css'] = config.get_css_class(device)
+            result[slot_name]['visible'] = config.visible
+        return result
+
+    def set_slot_offset(self, slot_name, device, width):
+        """Set slot offset for given device"""
+        self.slot_config[slot_name].set_offset(width, device)
+
     def get_slot_configuration(self, slot_name):
         """Get slot configuration"""
         if slot_name not in self.slot_names:

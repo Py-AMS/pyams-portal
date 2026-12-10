@@ -41,4 +41,4 @@ class SpacerPortlet(Portlet):
     label = _("Spacer")
 
     settings_factory = ISpacerPortletSettings
-    toolbar_css_class = 'far fa-window-minimize'
+    toolbar_css_class = 'far fa-grip-lines'

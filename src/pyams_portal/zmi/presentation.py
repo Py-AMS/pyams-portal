@@ -18,6 +18,8 @@ This module provides components which are used to select template in a portal co
 from pyramid.events import subscriber
 from zope.interface import Invalid, alsoProvides, implementer
 
+from myams_js.interfaces import IUIConfiguration
+from myams_js.ui import get_content_provider_ui_configuration
 from pyams_form.ajax import ajax_form_config
 from pyams_form.field import Fields
 from pyams_form.interfaces.form import IDataExtractedEvent, IFormContent, IGroup, IInnerSubForm
@@ -27,22 +29,22 @@ from pyams_pagelet.pagelet import pagelet_config
 from pyams_portal.interfaces import IPortalContext, IPortalFooterContext, IPortalHeaderContext, \
     IPortalPage, MANAGE_TEMPLATE_PERMISSION
 from pyams_portal.utils import get_portal_page
-from pyams_portal.zmi.interfaces import IPortalContextPresentationForm, \
-    IPortalContextPresentationMenu, IPortalContextHeaderPresentationMenu, IPortalContextFooterPresentationMenu
+from pyams_portal.zmi.interfaces import IPortalContextFooterPresentationMenu, IPortalContextHeaderPresentationMenu, \
+    IPortalContextPresentationForm, IPortalContextPresentationMenu
 from pyams_portal.zmi.layout import PortalTemplateLayoutView
 from pyams_skin.interfaces.viewlet import IHelpViewletManager
 from pyams_skin.viewlet.help import AlertMessage
-from pyams_template.template import template_config
 from pyams_utils.adapter import adapter_config
-from pyams_utils.interfaces.data import IObjectData
+from pyams_utils.dict import merge_dict
 from pyams_utils.interfaces.form import NO_VALUE_STRING
 from pyams_viewlet.manager import viewletmanager_config
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminEditForm, FormGroupChecker
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.viewlet import ISiteManagementMenu
+from pyams_zmi.ui.form import FormUIConfiguration
+from pyams_zmi.ui.widget import get_widget_configuration
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
-
 
 __docformat__ = 'restructuredtext'
 
@@ -89,25 +91,25 @@ class PortalContextPresentationEditForm(AdminEditForm):
 
     def apply_changes(self, data):
         page = self.get_content()
-        params = self.request.params
+        request = self.request
         override = True
         if page.can_inherit:
-            override = params.get(
-                '{}{}override_parent'.format(self.prefix, self.widgets.prefix))
+            override = request.get_param(
+                f'{self.prefix}{self.widgets.prefix}override_parent')
         page.inherit_parent = not override
         if override:
-            template_mode = params.get('template_mode')
+            template_mode = request.get_param('template_mode')
             if template_mode == TEMPLATE_SHARED_MODE:
-                page.shared_template = params.get(
-                    '{}{}shared_template'.format(self.prefix, self.widgets.prefix))
+                page.shared_template = request.get_param(
+                    f'{self.prefix}{self.widgets.prefix}shared_template')
                 page.use_local_template = False
             elif template_mode == TEMPLATE_LOCAL_MODE:
                 page.shared_template = None
                 page.use_local_template = True
                 template = page.local_template
                 if template is not None:
-                    template.css_class = params.get(
-                        '{}{}css_class'.format(self.prefix, self.widgets.prefix))
+                    template.css_class = request.get_param(
+                        f'{self.prefix}{self.widgets.prefix}css_class')
         return {
             IPortalPage: ('inherit_parent', 'use_local_template', 'shared_template')
         }
@@ -185,19 +187,18 @@ def extract_portal_context_presentation_edit_form_data(event):
     """Handle data extraction from presentation edit form"""
     form = event.form
     request = form.request
-    params = request.params
     override = True
     page = form.get_content()
     if page.can_inherit:
-        override = params.get('{}{}override_parent'.format(form.prefix, form.widgets.prefix))
+        override = request.get_param(f'{form.prefix}{form.widgets.prefix}override_parent')
     if override:
-        template_mode = params.get('template_mode')
+        template_mode = request.get_param('template_mode')
         if template_mode is None:
             form.widgets.errors += (Invalid(_("You must choose between using a shared template "
                                               "or a local template if you don't inherit from "
                                               "parent template!")),)
         elif template_mode == TEMPLATE_SHARED_MODE:
-            template = params.get('{}{}shared_template'.format(form.prefix, form.widgets.prefix))
+            template = request.get_param(f'{form.prefix}{form.widgets.prefix}shared_template')
             if (not template) or (template == NO_VALUE_STRING):
                 form.widgets.errors += (Invalid(_("You must select a template when setting "
                                                   "shared template mode!")),)
@@ -229,7 +230,6 @@ class PortalContextPresentationInheritGroup(FormGroupChecker):
 @adapter_config(name='presentation-template',
                 required=(IPortalContext, IAdminLayer, IPortalContextPresentationForm),
                 provides=IInnerSubForm)
-@template_config(template='templates/presentation-template.pt', layer=IAdminLayer)
 class PortalContextPresentationTemplateEditForm(InnerEditForm):
     """Portal context presentation template edit form"""
 
@@ -252,10 +252,6 @@ class PortalContextPresentationTemplateEditForm(InnerEditForm):
             template.no_value_message = _("No selected template")
             template.prompt_message = _("Please select template...")
             template.placeholder = _("Please select template...")
-            template.object_data = {
-                'ams-change-handler': 'MyAMS.portal.presentation.setSharedTemplate'
-            }
-            alsoProvides(template, IObjectData)
 
 
 @adapter_config(required=(IPortalContext, IPyAMSLayer, PortalContextPresentationTemplateEditForm),
@@ -263,6 +259,86 @@ class PortalContextPresentationTemplateEditForm(InnerEditForm):
 def portal_context_presentation_template_form_content(context, request, form):
     """Portal context presentation template form content getter"""
     return form.parent_form.get_content()
+
+
+@adapter_config(required=(PortalContextPresentationTemplateEditForm, IAdminLayer),
+                provides=IUIConfiguration)
+class PortalContextPresentationUIConfiguration(FormUIConfiguration):
+    """Portal context presentation UI configuration adapter"""
+    
+    def to_ui_config(self, **kwargs):
+        form = self.context
+        context = form.form_content
+        request = self.request
+        translate = request.localizer.translate
+        help_config = get_content_provider_ui_configuration('pyams.help', form, request)
+        if help_config is not None:
+            yield help_config
+        radio_config = {
+            'type': 'form.radio',
+            'name': 'template_mode',
+            'options': [{
+                'value': 'shared',
+                'label': translate(_("Use shared template")),
+            }]
+        }
+        if not context.inherit_parent and context.use_shared_template:
+            radio_config['default_value'] = 'shared'
+        yield radio_config
+        yield merge_dict({
+            'reactions': [{
+                'on': 'change',
+                'condition': {
+                    'operator': 'neq',
+                    'value': NO_VALUE_STRING
+                },
+                'set': {
+                    'field': 'template_mode',
+                    'value': 'shared'
+                }
+            }]
+        }, get_widget_configuration(form, 'shared_template'))
+        yield {
+            'component': 'ui.div',
+            'props': {
+                'class_name': 'mt-4'
+            }
+        }
+        radio_config = {
+            'type': 'form.radio',
+            'name': 'template_mode',
+            'options': [{
+                'value': 'local',
+                'label': translate(_("Use local template")),
+            }]
+        }
+        if not context.inherit_parent and context.use_local_template:
+            radio_config['default_value'] = 'local'
+        yield radio_config
+        yield {
+            'type': 'form.text',
+            'label': translate(_("CSS class")),
+            'name': f'{form.prefix}{form.widgets.prefix}css_class',
+            'default_value': form.template_css_class,
+            'label_cols': 'col-sm-2',
+            'field_cols': 'col-sm-4',
+            'props': {
+                'description': translate(_("This CSS class will be used as main template container CSS class"))
+            },
+            'reactions': [{
+                'on': 'change',
+                'set': {
+                    'field': 'template_mode',
+                    'value': 'local'
+                }
+            }, {
+                'on': 'change',
+                'set': {
+                    'field': f'{form.prefix}{form.widgets.prefix}shared_template',
+                    'value': NO_VALUE_STRING
+                }
+            }]
+        }
 
 
 @viewlet_config(name='presentation-template.help',

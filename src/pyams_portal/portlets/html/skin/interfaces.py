@@ -36,5 +36,5 @@ class IHTMLPortletAlertRendererSettings(IPortletRendererSettings):
 
     display_dismiss_button = Bool(title=_("Display dismiss button"),
                                   description=_("Select this option to display a dismiss button"),
-                                  required=True,
+                                  required=False,
                                   default=False)

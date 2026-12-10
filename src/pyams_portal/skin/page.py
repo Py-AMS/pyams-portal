@@ -21,6 +21,7 @@ from pyramid.decorator import reify
 from pyramid.exceptions import NotFound
 from zope.interface import Interface, implementer
 
+from pyams_auth_stoken.interfaces import ISecuredTokenView
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_pagelet.pagelet import pagelet_config
 from pyams_portal.interfaces import IPortalContext, IPortalContextIndexPage, \
@@ -130,8 +131,11 @@ class PortalContextIndexPage(BasePortalContextPage):
 @pagelet_config(name='preview.html',
                 context=IPortalContext, layer=IPyAMSLayer,
                 permission=VIEW_SYSTEM_PERMISSION)
+@implementer(ISecuredTokenView)
 class PortalContextPreviewPage(PortalContextIndexPage):
     """Portal context preview page"""
+
+    remember_stoken_authentication = True
 
     def update(self):
         # Bypass publication status check in preview

@@ -23,6 +23,7 @@ from pyams_form.interfaces.form import IAJAXFormRenderer, IGroup
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_portal.interfaces import IPortletPreviewer, MANAGE_TEMPLATE_PERMISSION
 from pyams_portal.portlets.cards.interfaces import ICard, ICardsContainer, ICardsPortletSettings
+from pyams_portal.portlets.cards.zmi.interfaces import ICardsTable, ICardsView
 from pyams_portal.zmi import PortletPreviewer
 from pyams_sequence.interfaces import ISequentialIdInfo
 from pyams_skin.interfaces.view import IModalPage
@@ -32,18 +33,18 @@ from pyams_table.column import GetAttrColumn
 from pyams_table.interfaces import IColumn, IValues
 from pyams_template.template import template_config
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config, query_adapter
+from pyams_utils.factory import factory_config
 from pyams_utils.traversing import get_parent
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminModalAddForm, AdminModalEditForm, FormGroupSwitcher
 from pyams_zmi.helper.container import delete_container_element, switch_element_attribute
-from pyams_zmi.helper.event import get_json_table_row_add_callback, \
-    get_json_table_row_refresh_callback
+from pyams_zmi.helper.event import get_json_table_row_add_event, get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.form import IFormTitle, IPropertiesEditForm
 from pyams_zmi.interfaces.table import ITableElementEditor
 from pyams_zmi.interfaces.viewlet import IToolbarViewletManager
 from pyams_zmi.table import I18nColumnMixin, IconColumn, InnerTableAdminView, NameColumn, \
-    ReorderColumn, SortableTable, TableElementEditor, TrashColumn, VisibilityColumn
+    ReorderColumn, SortableTable, TableElementEditor, TrashColumn, VisibilityColumn, get_order_param
 from pyams_zmi.utils import get_object_label
 
 __docformat__ = 'restructuredtext'
@@ -51,6 +52,7 @@ __docformat__ = 'restructuredtext'
 from pyams_portal import _  # pylint: disable=ungrouped-imports
 
 
+@factory_config(ICardsTable)
 class CardsTable(SortableTable):
     """Cards table"""
 
@@ -59,7 +61,7 @@ class CardsTable(SortableTable):
     display_if_empty = True
 
 
-@adapter_config(required=(ICardsContainer, IAdminLayer, CardsTable),
+@adapter_config(required=(ICardsContainer, IAdminLayer, ICardsTable),
                 provides=IValues)
 class CardsTableValues(ContextRequestViewAdapter):
     """Cards table values adapter"""
@@ -71,7 +73,7 @@ class CardsTableValues(ContextRequestViewAdapter):
 
 
 @adapter_config(name='reorder',
-                required=(ICardsContainer, IAdminLayer, CardsTable),
+                required=(ICardsContainer, IAdminLayer, ICardsTable),
                 provides=IColumn)
 class CardsTableReorderColumn(ReorderColumn):
     """Cards table reorder column"""
@@ -79,20 +81,19 @@ class CardsTableReorderColumn(ReorderColumn):
 
 @view_config(name='reorder.json',
              context=ICardsContainer, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TEMPLATE_PERMISSION)
+             permission=MANAGE_TEMPLATE_PERMISSION,
+             renderer='json')
 def reorder_cards_table(request):
     """Reorder cards table"""
-    order = request.params.get('order').split(';')
+    order = get_order_param(request)
     request.context.updateOrder(order)
     return {
-        'status': 'success',
-        'closeForm': False
+        'status': 'success'
     }
 
 
 @adapter_config(name='visible',
-                required=(ICardsContainer, IAdminLayer, CardsTable),
+                required=(ICardsContainer, IAdminLayer, ICardsTable),
                 provides=IColumn)
 class CardsTableVisibleColumn(VisibilityColumn):
     """Cards table visible column"""
@@ -101,15 +102,19 @@ class CardsTableVisibleColumn(VisibilityColumn):
 
 
 @view_config(name='switch-visible-item.json',
-             context=ICardsContainer, request_type=IPyAMSLayer,
-             renderer='json', xhr=True)
+             context=ICardsContainer,
+             request_type=IPyAMSLayer, request_method='POST',
+             renderer='json')
 def switch_visible_card(request):
     """Switch visible card"""
-    return switch_element_attribute(request)
+    return switch_element_attribute(request,
+                                    container_factory=ICardsContainer,
+                                    table_factory=ICardsTable,
+                                    parent_intf=ICardsContainer)
 
 
 @adapter_config(name='title',
-                required=(ICardsContainer, IAdminLayer, CardsTable),
+                required=(ICardsContainer, IAdminLayer, ICardsTable),
                 provides=IColumn)
 class CardsTableTitleColumn(NameColumn):
     """Cards table name column"""
@@ -118,7 +123,7 @@ class CardsTableTitleColumn(NameColumn):
 
 
 @adapter_config(name='target',
-                required=(ICardsContainer, IAdminLayer, CardsTable),
+                required=(ICardsContainer, IAdminLayer, ICardsTable),
                 provides=IColumn)
 class CardsTableTargetColumn(I18nColumnMixin, GetAttrColumn):
     """Cards table target column"""
@@ -137,7 +142,7 @@ class CardsTableTargetColumn(I18nColumnMixin, GetAttrColumn):
 
 
 @adapter_config(name='illustration',
-                required=(ICardsContainer, IAdminLayer, CardsTable),
+                required=(ICardsContainer, IAdminLayer, ICardsTable),
                 provides=IColumn)
 class CardsTableIllustrationColumn(IconColumn):
     """Cards table illustration column"""
@@ -153,7 +158,7 @@ class CardsTableIllustrationColumn(IconColumn):
 
 
 @adapter_config(name='trash',
-                required=(ICardsContainer, IAdminLayer, CardsTable),
+                required=(ICardsContainer, IAdminLayer, ICardsTable),
                 provides=IColumn)
 class CardsTableTrashColumn(TrashColumn):
     """Cards table trash column"""
@@ -161,21 +166,24 @@ class CardsTableTrashColumn(TrashColumn):
 
 @view_config(name='delete-element.json',
              context=ICardsContainer, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TEMPLATE_PERMISSION)
+             permission=MANAGE_TEMPLATE_PERMISSION,
+             renderer='json')
 def delete_card(request):
     """Delete card"""
-    return delete_container_element(request)
+    return delete_container_element(request,
+                                    container_factory=ICardsContainer,
+                                    table_factory=ICardsTable)
 
 
 @viewlet_config(name='cards-content-table',
                 context=ICardsContainer, layer=IAdminLayer,
                 view=IPropertiesEditForm,
                 manager=IContentSuffixViewletManager, weight=10)
+@implementer(ICardsView)
 class CardsTableView(InnerTableAdminView):
     """Cards table view"""
 
-    table_class = CardsTable
+    table_class = ICardsTable
     table_label = _("List of portlet cards")
 
 
@@ -191,7 +199,7 @@ class CardsPortletPreviewer(PortletPreviewer):
 #
 
 @viewlet_config(name='add-card.menu',
-                context=ICardsContainer, layer=IAdminLayer, view=CardsTable,
+                context=ICardsContainer, layer=IAdminLayer, view=ICardsTable,
                 manager=IToolbarViewletManager, weight=10,
                 permission=MANAGE_TEMPLATE_PERMISSION)
 class CardAddAction(ContextAddAction):
@@ -234,9 +242,9 @@ class CardAddFormRenderer(ContextRequestViewAdapter):
             return None
         return {
             'status': 'success',
-            'callbacks': [
-                get_json_table_row_add_callback(self.context, self.request,
-                                                CardsTable, changes)
+            '@myams.events': [
+                get_json_table_row_add_event(self.context, self.request,
+                                             ICardsTable, changes)
             ]
         }
 
@@ -284,9 +292,9 @@ class CardEditFormRenderer(ContextRequestViewAdapter):
         if not changes:
             return None
         return {
-            'callbacks': [
-                get_json_table_row_refresh_callback(self.context.__parent__, self.request,
-                                                    CardsTable, self.context)
+            '@myams.events': [
+                get_json_table_row_refresh_event(self.context.__parent__, self.request,
+                                                 ICardsTable, self.context)
             ]
         }
 

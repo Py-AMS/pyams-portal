@@ -17,20 +17,22 @@ selection of renderers thumbnails.
 """
 
 import os
-from cgi import FieldStorage
 from datetime import datetime
 
+from cgi import FieldStorage
 from persistent.mapping import PersistentMapping
+from zope.contentprovider.interfaces import IContentProvider
 from zope.dublincore.interfaces import IZopeDublinCore
 from zope.schema.interfaces import IDict
 
+from myams_js.interfaces import IUIConfiguration
 from pyams_file.file import EXTENSIONS_THUMBNAILS
 from pyams_file.interfaces.thumbnail import IThumbnails
 from pyams_form.ajax import ajax_form_config
 from pyams_form.browser.widget import HTMLFormElement
 from pyams_form.converter import BaseDataConverter
 from pyams_form.field import Fields
-from pyams_form.interfaces import IDataConverter, INPUT_MODE
+from pyams_form.interfaces import HIDDEN_MODE, IDataConverter, INPUT_MODE
 from pyams_form.interfaces.form import IAJAXFormRenderer
 from pyams_form.template import widget_template_config
 from pyams_form.util import to_bytes
@@ -39,6 +41,8 @@ from pyams_layer.interfaces import IPyAMSLayer
 from pyams_portal.interfaces import HIDDEN_RENDERER_NAME, IPortalTemplateContainer, IPortlet, IPortletConfiguration, \
     IPortletRenderer, IPortletsRenderersThumbnails, MANAGE_TEMPLATE_PERMISSION
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config, get_adapter_weight
+from pyams_utils.date import get_timestamp
+from pyams_utils.dict import merge_dict
 from pyams_utils.factory import create_object
 from pyams_utils.interfaces.form import NOT_CHANGED, NO_VALUE, TO_BE_DELETED
 from pyams_utils.registry import get_utility
@@ -48,6 +52,8 @@ from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminEditForm
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.viewlet import IPropertiesMenu
+from pyams_zmi.ui.action import get_json_navigation_event
+from pyams_zmi.ui.form import AdminEditFormUIConfiguration
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
 
 __docformat__ = 'restructuredtext'
@@ -70,19 +76,19 @@ class RenderersThumbnailsWidget(HTMLFormElement, Widget):
 
     def extract(self, default=NO_VALUE):
         values = PersistentMapping()
-        params = self.request.params
-        marker = params.get(f'{self.name}__marker')
+        request = self.request
+        marker = request.get_param(f'{self.name}__marker')
         if marker is None:
             return NO_VALUE
         for portlet_name, portlet in self.get_portlets():
             for renderer_name, renderer in self.get_renderers(portlet):
                 name = f'{portlet_name}::{renderer_name}' if renderer_name else portlet_name
                 deleted_name = f'{name}__deleted'
-                deleted = params.get(deleted_name)
+                deleted = request.get_param(deleted_name)
                 if deleted:
                     value = TO_BE_DELETED
                 else:
-                    thumb = params.get(f'{name}__thumbnail')
+                    thumb = request.get_param(f'{name}__thumbnail')
                     if (thumb is None) or (thumb is NOT_CHANGED) or (thumb == ''):
                         value = NOT_CHANGED
                     elif isinstance(thumb, FieldStorage):
@@ -178,7 +184,7 @@ class PortalTemplatesContainerThumbnailsEditForm(AdminEditForm):
     fields = Fields(IPortletsRenderersThumbnails)
     fields['thumbnails'].widget_factory = RenderersThumbnailsFieldWidget
     
-    label_css_class = 'hidden'
+    label_css_class = 'd-none'
     input_css_class = 'col-12 px-4'
 
 
@@ -191,6 +197,93 @@ class PortalTemplatesContainerThumbnailsEditFormRenderer(ContextRequestViewAdapt
         if changes is None:
             return None
         return {
-            'status': 'reload',
-            'message': self.request.localizer.translate(self.view.success_message)
+            'status': 'success',
+            '@myams.message': self.request.localizer.translate(self.view.success_message),
+            '@myams.events': [
+                get_json_navigation_event('content')
+            ]
         }
+
+
+@adapter_config(required=(PortalTemplatesContainerThumbnailsEditForm, IAdminLayer),
+                provides=IUIConfiguration)
+class PoralTemplatesThumbnailsEditFormUIConfiguration(AdminEditFormUIConfiguration):
+    """Portal templates thumbnails edit form UI configuration"""
+    
+    widget_type = 'fieldset'
+    
+    def get_widgets_config(self, result, **kwargs):
+        widget = self.context.widgets.get('thumbnails')
+        request = self.request
+        translate = request.localizer.translate
+        for portlet_name, portlet in widget.get_portlets():
+            result.append({
+                'component': 'ui.heading',
+                'props': {
+                    'text': translate(portlet.label),
+                    'level': 4,
+                    'class_name': 'mt-2 mb-n1'
+                }
+            })
+            renderers = [{
+                'type': 'form.text',
+                'name': f'{widget.name}__marker',
+                'mode': HIDDEN_MODE,
+                'default_value': '1'
+            }]
+            for renderer_name, renderer in widget.get_renderers(portlet):
+                basename = f'{portlet_name}::{renderer_name}' if renderer_name else portlet_name
+                field_name = f'{basename}__thumbnail'
+                renderer_config = {
+                    'type': 'form.file',
+                    'name': field_name,
+                    'label': translate(renderer.label),
+                    'label_cols': 'col-12',
+                    'field_cols': 'col-12',
+                    'props': {
+                        'accept': 'image/*'
+                    }
+                }
+                field_value = widget.get_value(portlet_name, renderer_name)
+                if field_value:
+                    merge_dict({
+                        'default_value': {
+                            'file_name': field_value.filename,
+                            'mime_type': field_value.content_type,
+                            'size': field_value.get_size(),
+                            'download_url': absolute_url(field_value, request, query={
+                                'dl': 1,
+                                '_': get_timestamp(field_value)
+                            }),
+                            'thumbnail_url': widget.get_thumbnail(field_value),
+                            'thumbnail_action': {
+                                'type': 'modal',
+                                'target': absolute_url(field_value, request, 'preview.html'),
+                            },
+                            'show_input': widget.mode == INPUT_MODE,
+                            'delete_field_name': f'{basename}__deleted',
+                            'delete_value': True
+                        }
+                    }, renderer_config)
+                    actions_provider = request.registry.queryMultiAdapter((field_value, request, widget), IContentProvider,
+                                                                          name='pyams.context_actions')
+                    if actions_provider is not None:
+                        actions = []
+                        actions_provider.update()
+                        for action in actions_provider.viewlets:
+                            action_config = request.registry.queryMultiAdapter((action, request),
+                                                                               IUIConfiguration)
+                            if action_config is not None:
+                                actions.append(action_config.to_ui_config().get('props'))
+                        if actions:
+                            merge_dict({
+                                'actions': actions
+                            }, renderer_config)
+                renderers.append(renderer_config)
+            result.append({
+                'component': 'ui.div',
+                'props': {
+                    'class_name': 'myams-bullet-list ps-3',
+                    'content': renderers
+                }
+            })

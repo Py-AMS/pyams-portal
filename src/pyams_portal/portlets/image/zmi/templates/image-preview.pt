@@ -1,14 +1,12 @@
 <tal:var define="settings view.settings">
 	<tal:if condition="settings.image">
-		<a class="wrapper-image fancybox" data-toggle="modal"
-		   data-ams-fancybox-type="image"
+		<a class="wrapper-image fancybox"
 		   tal:define="image settings.image;
 					   image_url tales:absolute_url(image);
 					   slot_config view.slot_configuration;
 					   slot_width slot_config.get_width();
 					   thumbnails tales:thumbnails(image);
-					   timestamp tales:timestamp(image);"
-		   href="${tales:absolute_url(image, 'preview.html')}">
+					   timestamp tales:timestamp(image);">
 			<picture>
 				<tal:var define="xs_width slot_width['xs']">
 					<tal:if condition="xs_width">
@@ -60,7 +58,7 @@
 							tal:condition="not:xl_width"
 							srcset="/--static--/pyams_default_theme/img/dot.png" />
 				</tal:var>
-				<img tal:attributes="src image_url" />
+				<img class="w-100" src="{image_url}" />
 			</picture>
 		</a>
 	</tal:if>

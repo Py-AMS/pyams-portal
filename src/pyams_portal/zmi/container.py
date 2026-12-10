@@ -16,8 +16,9 @@ This module defines components used for portal templates container management.
 """
 
 from pyramid.view import view_config
-from zope.interface import Interface
+from zope.interface import Interface, implementer
 
+from myams_js.ui import FieldMapping, get_icon_name, ui_config
 from pyams_form.ajax import ajax_form_config
 from pyams_form.field import Fields
 from pyams_form.interfaces.form import IInnerSubForm
@@ -26,11 +27,13 @@ from pyams_layer.interfaces import IPyAMSLayer
 from pyams_pagelet.pagelet import pagelet_config
 from pyams_portal.interfaces import IPortalTemplateContainer, \
     IPortalTemplateContainerConfiguration, MANAGE_TEMPLATE_PERMISSION
+from pyams_portal.zmi.interfaces import IPortalTemplatesContainerTable, IPortalTemplatesContainerView
 from pyams_security.interfaces.base import VIEW_SYSTEM_PERMISSION
 from pyams_site.interfaces import ISiteRoot
 from pyams_skin.interfaces.viewlet import IBreadcrumbItem
 from pyams_table.interfaces import IColumn, IValues
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
+from pyams_utils.factory import factory_config
 from pyams_utils.registry import get_utility, query_utility
 from pyams_utils.url import absolute_url
 from pyams_viewlet.manager import viewletmanager_config
@@ -51,6 +54,16 @@ __docformat__ = 'restructuredtext'
 from pyams_portal import _  # pylint: disable=ungrouped-imports
 
 
+@ui_config(mappings={
+               'icon_class': FieldMapping('icon',
+                                          converter=get_icon_name),
+               'label': FieldMapping('label',
+                                     converter=lambda value, _, request: request.localizer.translate(value)),
+               'request': FieldMapping({
+                   'action.type': 'redirect',
+                   'action.target': lambda _, menu: menu.get_href()
+               })
+           })
 @viewlet_config(name='portal-templates.menu',
                 context=ISiteRoot, layer=IAdminLayer,
                 manager=IControlPanelMenu, weight=50,
@@ -124,13 +137,14 @@ class PortalTemplatesContainerListMenu(NavigationMenuItem):
     href = '#templates-list.html'
 
 
+@factory_config(IPortalTemplatesContainerTable)
 class PortalTemplatesContainerTable(Table):
     """Portal templates container table"""
 
     display_if_empty = True
 
 
-@adapter_config(required=(IPortalTemplateContainer, IAdminLayer, PortalTemplatesContainerTable),
+@adapter_config(required=(IPortalTemplateContainer, IAdminLayer, IPortalTemplatesContainerTable),
                 provides=IValues)
 class PortalTemplatesContainerTableValues(ContextRequestViewAdapter):
     """Portal templates container table values adapter"""
@@ -142,14 +156,14 @@ class PortalTemplatesContainerTableValues(ContextRequestViewAdapter):
 
 
 @adapter_config(name='name',
-                required=(IPortalTemplateContainer, IAdminLayer, PortalTemplatesContainerTable),
+                required=(IPortalTemplateContainer, IAdminLayer, IPortalTemplatesContainerTable),
                 provides=IColumn)
 class PortalTemplatesContainerNameColumn(NameColumn):
     """Portal templates container table name column"""
 
 
 @adapter_config(name='trash',
-                required=(IPortalTemplateContainer, IAdminLayer, PortalTemplatesContainerTable),
+                required=(IPortalTemplateContainer, IAdminLayer, IPortalTemplatesContainerTable),
                 provides=IColumn)
 class PortalTemplatesContainerTrashColumn(TrashColumn):
     """Portal templates container table trash column"""
@@ -160,11 +174,12 @@ class PortalTemplatesContainerTrashColumn(TrashColumn):
 @pagelet_config(name='templates-list.html',
                 context=IPortalTemplateContainer, layer=IPyAMSLayer,
                 permission=MANAGE_TEMPLATE_PERMISSION)
+@implementer(IPortalTemplatesContainerView)
 class PortalTemplatesContainerListView(TableAdminView):
     """Portal templates container list view"""
 
     title = _("Portal templates")
-    table_class = PortalTemplatesContainerTable
+    table_class = IPortalTemplatesContainerTable
     table_label = _("List of portal templates")
 
     @property
@@ -176,11 +191,16 @@ class PortalTemplatesContainerListView(TableAdminView):
 
 
 @view_config(name='delete-element.json',
-             context=IPortalTemplateContainer, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplateContainer,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION,
+             renderer='json')
 def delete_portal_template(request):
     """Delete portal template"""
-    return delete_container_element(request)
+    return delete_container_element(request,
+                                    container_factory=IPortalTemplateContainer,
+                                    table_factory=IPortalTemplatesContainerTable,
+                                    parent_intf=IPortalTemplateContainer)
 
 
 #

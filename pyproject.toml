@@ -1,0 +1,120 @@
+#
+# Copyright (c) 2015-2026 Thierry Florac <tflorac AT ulthar.net>
+# All Rights Reserved.
+#
+# This software is subject to the provisions of the Zope Public License,
+# Version 2.1 (ZPL).  A copy of the ZPL should accompany this distribution.
+# THIS SOFTWARE IS PROVIDED "AS IS" AND ANY AND ALL EXPRESS OR IMPLIED
+# WARRANTIES ARE DISCLAIMED, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+# WARRANTIES OF TITLE, MERCHANTABILITY, AGAINST INFRINGEMENT, AND FITNESS
+# FOR A PARTICULAR PURPOSE.
+#
+
+[build-system]
+requires = ["hatchling", "hatch-vcs"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyams_portal"
+dynamic = ["version"]
+description = "PyAMS portlets management package"
+readme = {file = "docs/README.rst", content-type = "text/x-rst"}
+license = {text = "ZPL"}
+authors = [
+    {name = "Thierry Florac", email = "tflorac@ulthar.net"}
+]
+keywords = ["Pyramid", "PyAMS"]
+classifiers = [
+    "License :: OSI Approved :: Zope Public License",
+    "Development Status :: 4 - Beta",
+    "Programming Language :: Python",
+    "Framework :: Pyramid",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+requires-python = ">=3.9"
+dependencies = [
+    "fanstatic",
+    "legacy-cgi; python_version >= '3.13'",
+    "myams_js >= 3.0.0",
+    "persistent",
+    "pyams_auth_stoken",
+    "pyams_file",
+    "pyams_form",
+    "pyams_i18n",
+    "pyams_layer",
+    "pyams_pagelet",
+    "pyams_security",
+    "pyams_sequence",
+    "pyams_site",
+    "pyams_skin > 2.1.0",
+    "pyams_table",
+    "pyams_template",
+    "pyams_utils >= 2.2.0",
+    "pyams_viewlet",
+    "pyams_workflow",
+    "pyramid >= 2.0.0",
+    "venusian",
+    "zope.annotation",
+    "zope.component",
+    "zope.container",
+    "zope.contentprovider",
+    "zope.copy",
+    "zope.dublincore",
+    "zope.interface",
+    "zope.lifecycleevent",
+    "zope.location",
+    "zope.schema",
+    "zope.traversing",
+]
+
+[project.optional-dependencies]
+# Unminified development build of the MyAMS extension
+dev = ["pyams_portal_dev == 3.0.0"]
+test = [
+    "pyams_catalog",
+    "pyams_form",
+    "pyams_zmi",
+    "pyramid_zcml",
+    "zope.exceptions",
+]
+
+[project.urls]
+Homepage = "https://pyams.readthedocs.io"
+
+[project.entry-points."fanstatic.libraries"]
+pyams_portal = "pyams_portal.zmi:library"
+
+[tool.hatch.build.targets.wheel]
+sources = ["src"]
+packages = ["src/pyams_portal"]
+# Production build of the MyAMS extension (ignored by git, hence declared as artifacts);
+# the development build (`dev/`) is distributed in the `pyams_portal_dev` package.
+artifacts = [
+    "/src/pyams_portal/zmi/resources/prod/",
+    "!*.map",
+    "!@mf-types*",
+    "!mf-manifest.json*",
+    "!mf-stats.json*",
+]
+
+[tool.hatch.build.targets.sdist]
+# Patterns are anchored to the project root, so that local copies of the sources
+# are never included.
+include = [
+    "/src/",
+    "/docs/",
+    "/MANIFEST.in",
+]
+exclude = [
+    "/src/pyams_portal/zmi/resources/dev/",
+]
+artifacts = [
+    "/src/pyams_portal/zmi/resources/prod/",
+    "!*.map",
+    "!@mf-types*",
+    "!mf-manifest.json*",
+    "!mf-stats.json*",
+]
+
+[tool.hatch.version]
+source = "vcs"

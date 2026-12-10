@@ -33,4 +33,4 @@ different configuration from those of the template from which we inherit.
 
 PyAMS_portal package only provides a very small set of portlets. More portlets are provided by
 content management packages like PyAMS_content, while other extension packages can be used to
-provide custom portlets renderers.
+provide more portlets or custom portlets renderers.

@@ -20,7 +20,8 @@ reused as is, or redefined, individually.
 To improve rendering performances, each portlet render result can be cached.
 
     >>> import pprint
-    >>> from pyramid.testing import setUp, tearDown, DummyRequest
+    >>> from pyramid.testing import setUp, tearDown
+    >>> from pyams_utils.testing import DummyRequest
     >>> from pyams_utils.request import get_annotations
 
     >>> config = setUp(hook_zca=True)
@@ -152,10 +153,16 @@ Let's create a new slot:
     True
 
     >>> template_config.get_slots_width()
-    {'Slot 1': {'xs': 12, 'sm': 12, 'md': 12, 'lg': 12, 'xl': 12, 'css': 'col  col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12', 'visible': True}}
+    {'Slot 1': {'xs': 12, 'sm': 12, 'md': 12, 'lg': 12, 'xl': 12, 'css': 'col  col-12 offset-0 col-sm-12 offset-sm-0 col-md-12 offset-md-0 col-lg-12 offset-lg-0 col-xl-12 offset-xl-0', 'visible': True}}
     >>> template_config.set_slot_width('Slot 1', 'md', 6)
     >>> template_config.get_slots_width('md')
-    {'Slot 1': {'md': 6, 'css': 'col  col-md-6', 'visible': True}}
+    {'Slot 1': {'md': 6, 'css': 'col  col-md-6 offset-md-0', 'visible': True}}
+
+    >>> template_config.get_slots_offset()
+    {'Slot 1': {'xs': 0, 'sm': 0, 'md': 0, 'lg': 0, 'xl': 0, 'css': 'col  col-12 offset-0 col-sm-12 offset-sm-0 col-md-6 offset-md-0 col-lg-12 offset-lg-0 col-xl-12 offset-xl-0', 'visible': True}}
+    >>> template_config.set_slot_offset('Slot 1', 'md', 3)
+    >>> template_config.get_slots_offset('md')
+    {'Slot 1': {'md': 3, 'css': 'col  col-md-6 offset-md-3', 'visible': True}}
 
 We can than add a new slot:
 
@@ -578,8 +585,9 @@ graphical theme which will be applied.
 
     >>> print(previewer())
     <div class="text-info text-truncate border-bottom mb-1">
-        <small>Renderer:</small>    Rich text (default)
-        <span class="float-right"><i class="fa fa-fw fas fa-mobile-alt hint" title="Smartphones"></i> <i class="fa fa-fw fas fa-tablet-alt hint" title="Tablets"></i> <i class="fa fa-fw fas fa-desktop hint" title="Medium screens"></i> <i class="fa fa-fw fas fa-tv hint" title="Large screens"></i> <i class="fa fa-fw fas fa-solar-panel hint" title="Extra large screens"></i></span>
+        <small>Renderer:</small>
+        Rich text (default)
+        <span class="float-right"><i class="fa fa-fw fas fa-mobile-screen-button hint" title="Smartphones"></i> <i class="fa fa-fw fas fa-tablet-screen-button hint" title="Tablets"></i> <i class="fa fa-fw fas fa-desktop hint" title="Medium screens"></i> <i class="fa fa-fw fas fa-tv hint" title="Large screens"></i> <i class="fa fa-fw fas fa-solar-panel hint" title="Extra large screens"></i></span>
     </div>--
 
     >>> settings = folder_portlets[6].settings
@@ -593,8 +601,9 @@ graphical theme which will be applied.
 
     >>> print(previewer())
     <div class="text-info text-truncate border-bottom mb-1">
-        <small>Renderer:</small>    Rich text (default)
-        <span class="float-right"><i class="fa fa-fw fas fa-mobile-alt hint" title="Smartphones"></i> <i class="fa fa-fw fas fa-tablet-alt hint" title="Tablets"></i> <i class="fa fa-fw fas fa-desktop hint" title="Medium screens"></i> <i class="fa fa-fw fas fa-tv hint" title="Large screens"></i> <i class="fa fa-fw fas fa-solar-panel hint" title="Extra large screens"></i></span>
+        <small>Renderer:</small>
+        Rich text (default)
+        <span class="float-right"><i class="fa fa-fw fas fa-mobile-screen-button hint" title="Smartphones"></i> <i class="fa fa-fw fas fa-tablet-screen-button hint" title="Tablets"></i> <i class="fa fa-fw fas fa-desktop hint" title="Medium screens"></i> <i class="fa fa-fw fas fa-tv hint" title="Large screens"></i> <i class="fa fa-fw fas fa-solar-panel hint" title="Extra large screens"></i></span>
     </div><p>This is a test!</p>
 
 
@@ -715,27 +724,27 @@ We have to register two content providers used for header and footer before rend
     >>> print(response.body.decode())
     <!DOCTYPE html>
     <html>
-      <head>
-      </head>
-      <body class="m-0 p-0">
-        <div class="main container">
-          <div>
-            <div class="rows">
-              <div class="row m-0">
-                <div class="slots w-100">
-                  <div class="slot float-left col  col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 px-0">
-                    <div class="portlets ">
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <p>This is a test!</p>
-                      </div>
+        <head>
+        </head>
+        <body class="m-0 p-0">
+            <div class="main container">
+                <div>
+                    <div class="rows">
+                        <div class="row m-0">
+                            <div class="slots w-100">
+                                <div class="slot float-left col  col-12 offset-0 col-sm-12 offset-sm-0 col-md-12 offset-md-0 col-lg-12 offset-lg-0 col-xl-12 offset-xl-0 px-0">
+                                    <div class="portlets ">
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <p>This is a test!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </body>
+        </body>
     </html>
 
     >>> index = request.registry.queryMultiAdapter((folder, request), IPagelet, name='')
@@ -746,27 +755,27 @@ We have to register two content providers used for header and footer before rend
     >>> print(response.body.decode())
     <!DOCTYPE html>
     <html>
-      <head>
-      </head>
-      <body class="m-0 p-0">
-        <div class="main container">
-          <div>
-            <div class="rows">
-              <div class="row m-0">
-                <div class="slots w-100">
-                  <div class="slot float-left col  col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 px-0">
-                    <div class="portlets ">
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <p>This is a test!</p>
-                      </div>
+        <head>
+        </head>
+        <body class="m-0 p-0">
+            <div class="main container">
+                <div>
+                    <div class="rows">
+                        <div class="row m-0">
+                            <div class="slots w-100">
+                                <div class="slot float-left col  col-12 offset-0 col-sm-12 offset-sm-0 col-md-12 offset-md-0 col-lg-12 offset-lg-0 col-xl-12 offset-xl-0 px-0">
+                                    <div class="portlets ">
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <p>This is a test!</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </body>
+        </body>
     </html>
 
 Let's try to use several renderers on another portlet:
@@ -784,31 +793,31 @@ Let's try to use several renderers on another portlet:
     >>> print(response.body.decode())
     <!DOCTYPE html>
     <html>
-      <head>
-      </head>
-      <body class="m-0 p-0">
-        <div class="main container">
-          <div>
-            <div class="rows">
-              <div class="row m-0">
-                <div class="slots w-100">
-                  <div class="slot float-left col  col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 px-0">
-                    <div class="portlets ">
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <p>This is a test!</p>
-                      </div>
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <div class="source"><pre><span></span><span class="linenos">1</span>*This* is my code
-                          </pre></div>
-                      </div>
+        <head>
+        </head>
+        <body class="m-0 p-0">
+            <div class="main container">
+                <div>
+                    <div class="rows">
+                        <div class="row m-0">
+                            <div class="slots w-100">
+                                <div class="slot float-left col  col-12 offset-0 col-sm-12 offset-sm-0 col-md-12 offset-md-0 col-lg-12 offset-lg-0 col-xl-12 offset-xl-0 px-0">
+                                    <div class="portlets ">
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <p>This is a test!</p>
+                                        </div>
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <div class="source"><pre><span></span><span class="linenos">1</span>*This* is my code
+                                            </pre></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </body>
+        </body>
     </html>
 
     >>> folder_portlets[7].settings.renderer = 'rest'
@@ -818,30 +827,30 @@ Let's try to use several renderers on another portlet:
     >>> print(response.body.decode())
     <!DOCTYPE html>
     <html>
-      <head>
-      </head>
-      <body class="m-0 p-0">
-        <div class="main container">
-          <div>
-            <div class="rows">
-              <div class="row m-0">
-                <div class="slots w-100">
-                  <div class="slot float-left col  col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 px-0">
-                    <div class="portlets ">
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <p>This is a test!</p>
-                      </div>
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <p><em>This</em> is my code</p>
-                      </div>
+        <head>
+        </head>
+        <body class="m-0 p-0">
+            <div class="main container">
+                <div>
+                    <div class="rows">
+                        <div class="row m-0">
+                            <div class="slots w-100">
+                                <div class="slot float-left col  col-12 offset-0 col-sm-12 offset-sm-0 col-md-12 offset-md-0 col-lg-12 offset-lg-0 col-xl-12 offset-xl-0 px-0">
+                                    <div class="portlets ">
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <p>This is a test!</p>
+                                        </div>
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <p><em>This</em> is my code</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </body>
+        </body>
     </html>
 
     >>> folder_portlets[7].settings.renderer = 'markdown'
@@ -851,30 +860,30 @@ Let's try to use several renderers on another portlet:
     >>> print(response.body.decode())
     <!DOCTYPE html>
     <html>
-      <head>
-      </head>
-      <body class="m-0 p-0">
-        <div class="main container">
-          <div>
-            <div class="rows">
-              <div class="row m-0">
-                <div class="slots w-100">
-                  <div class="slot float-left col  col-12 col-sm-12 col-md-12 col-lg-12 col-xl-12 px-0">
-                    <div class="portlets ">
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <p>This is a test!</p>
-                      </div>
-                      <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block ">
-                        <p><em>This</em> is my code</p>
-                      </div>
+        <head>
+        </head>
+        <body class="m-0 p-0">
+            <div class="main container">
+                <div>
+                    <div class="rows">
+                        <div class="row m-0">
+                            <div class="slots w-100">
+                                <div class="slot float-left col  col-12 offset-0 col-sm-12 offset-sm-0 col-md-12 offset-md-0 col-lg-12 offset-lg-0 col-xl-12 offset-xl-0 px-0">
+                                    <div class="portlets ">
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <p>This is a test!</p>
+                                        </div>
+                                        <div class="portlet d-block d-sm-block d-md-block d-lg-block d-xl-block  ">
+                                            <p><em>This</em> is my code</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  </div>
                 </div>
-              </div>
             </div>
-          </div>
-        </div>
-      </body>
+        </body>
     </html>
 
 

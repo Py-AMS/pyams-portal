@@ -1,73 +1,188 @@
-image: python:3.7
+# GitLab CI — PyAMS_portal
+#
+# The Python package `pyams_portal` distributes the built JavaScript assets
+# as Fanstatic resources. The Node build must therefore run before both the
+# Python tests (which load the Fanstatic library) and the Python packaging
+# (so that the files from `src/pyams_zodb_browser/zmi/resources/` are included
+# in the sdist/wheel). The `build` stage therefore runs first.
+#
+# Pipeline:
+#   - build   : build assets (MyAMS extension) - all pipelines
+#   - test    : JS unit tests (MyAMS extension, vitest) + Python tests
+#               (buildout + zc.recipe.testrunner) on Python 3.9 → 3.15,
+#               after the build
+#   - quality : SonarCloud analysis (combined JS + Python coverage)
+#   - dist    : Python packaging (sdist + wheels) — all pipelines
+#   - deploy  : PyPI publishing with Twine — tags only
+#
+# PyPI publishing: CI/CD variables `PYPI_USERNAME` / `PYPI_PASSWORD`
+# (can be disabled via the `PYPI_UPLOAD_DISABLED` variable).
+
+# Pipelines are created for merge requests, branches and tags; a branch push
+# with an open merge request only runs the merge request pipeline (no duplicate).
+workflow:
+    rules:
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+        - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+          when: never
+        - if: '$CI_COMMIT_BRANCH'
+        - if: '$CI_COMMIT_TAG'
 
 stages:
+    - build
     - test
     - quality
-    - build
     - dist
+    - deploy
 
-cache:
-    paths:
-        - bin/
-        - eggs/
-        - parts/
+# ---------------------------------------------------------------------------
+# Sonar server settings: these default values can be overridden by project or
+# group CI/CD variables, or when running a pipeline manually, to use another
+# Sonar server (SonarQube) instead of SonarCloud.
+# `SONAR_ORGANIZATION` is only required by SonarCloud: set it to an empty value
+# to not provide the `sonar.organization` property.
+# ---------------------------------------------------------------------------
+variables:
+    SONAR_HOST_URL:
+        value: "https://sonarcloud.io"
+        description: "Sonar server URL (default: https://sonarcloud.io)"
+    SONAR_ORGANIZATION:
+        value: "pyams"
+        description: "Sonar organization key (SonarCloud only; leave empty for other Sonar servers)"
 
-bootstrap:
-    stage: .pre
+# Jobs without `rules` are not added to merge request pipelines: this anchor
+# makes a job run in every pipeline accepted by `workflow:rules`.
+.all_pipelines: &all_pipelines
+    rules:
+        - when: on_success
+
+# npm download cache (keyed on the lockfile). `node_modules/` is not cached since
+# `npm ci` always removes it; the `.npm/` cache directory is used instead.
+.npm_cache: &npm_cache
+    cache:
+        key:
+            files:
+                - package-lock.json
+        paths:
+            - .npm/
+
+# ---------------------------------------------------------------------------
+# Build the assets: MyAMS extension (vite).
+# Produces `src/pyams_portal/zmi/resources/{dev,prod}/`.
+# Runs on all pipelines because both the Python tests (`test-python`) and
+# packaging (`dist`) consume these Fanstatic resources.
+# ---------------------------------------------------------------------------
+build-assets:
+    stage: build
+    image: node:22
+    <<: [*npm_cache, *all_pipelines]
     script:
-        - pip install pip==24.0 setuptools==68.0.0 zc.buildout==3.2.0 zc.recipe.egg==2.0.7
-        - buildout
+        - npm ci --cache .npm --prefer-offline
+        - npm run build
+    artifacts:
+        paths:
+            - src/pyams_portal/zmi/resources/
+        expire_in: 1 week
 
-test-3.7:
+# ---------------------------------------------------------------------------
+# Core and extensions unit tests, with coverage.
+# `npm run test:ci` runs vitest on the extension components and
+# generates the LCOV coverage report (coverage/lcov.info) consumed by Sonar.
+# The coverage SVG badge (coverage/coverage.svg) is then generated from the
+# JSON summary (coverage/coverage-summary.json), in `after_script` so that it is
+# produced even when the coverage thresholds are not reached. It is published
+# with the artifacts, so it can be used as a GitLab badge:
+#   %{gitlab_server}/%{project_path}/-/jobs/artifacts/%{default_branch}/raw/coverage/coverage.svg?job=test-js
+# ---------------------------------------------------------------------------
+test-js:
     stage: test
+    image: node:22
+    needs: []
+    <<: [*npm_cache, *all_pipelines]
     script:
-        - pip install anybadge==1.14.0 coverage==7.2.7 zc.buildout==3.2.0
-        - buildout
-        - mkdir ./coverage
+        - npm ci --cache .npm --prefer-offline
+        - npm run test:ci
+    after_script:
+        - npm run coverage:badge
+    coverage: '/All files[^|]*\|[^|]*\s+([0-9.]+)/'
+    artifacts:
+        when: always
+        paths:
+            - coverage/
+        expire_in: 1 week
+
+# ---------------------------------------------------------------------------
+# Python unit tests for the `pyams_portal` package, run on each supported
+# Python version (see `requires-python = ">=3.9"` in pyproject.toml).
+#
+# The package declares Fanstatic resources built by npm, which are required by the
+# tests: the job therefore depends on the artifacts from `build-assets`
+# (`src/pyams_portal/zmi/resources/`), retrieved via `needs`.
+#
+# The tests can only be run after initializing an environment with `buildout`
+# (provided by the `zc.buildout` package), which generates the `bin/test` script
+# (`zc.recipe.testrunner` recipe from the `[test]` section of buildout.cfg).
+# `buildout-ci.cfg` only installs this package in develop mode (sibling projects declared
+# in `buildout.cfg` are not available) and uses the PyAMS versions pins.
+# The `eggs/` directory and the buildout cache are cached per Python version
+# to speed up subsequent runs.
+#
+# `bin/test` is run under `coverage` to generate `coverage.xml`
+# (Cobertura format, see `.coveragerc`) consumed by Sonar
+# (`sonar.python.coverage.reportPaths`).
+#
+# A coverage SVG badge (coverage/coverage.svg) is then generated with `anybadge`
+# from the total coverage rate. It is published with the artifacts, so it can be
+# used as a GitLab badge (job name of the reference Python version):
+#   %{gitlab_server}/%{project_path}/-/jobs/artifacts/%{default_branch}/raw/coverage/coverage.svg?job=test-python%3A%20%5B3.13%5D
+# ---------------------------------------------------------------------------
+test-python:
+    stage: test
+    image: python:${PYTHON_VERSION}
+    parallel:
+        matrix:
+            - PYTHON_VERSION: ["3.9", "3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+    needs:
+        - job: build-assets
+          artifacts: true
+    cache:
+        key: "buildout-${PYTHON_VERSION}"
+        paths:
+            - eggs/
+            - .buildout-cache/
+    script:
+        - python -m pip install --upgrade pip setuptools
+        - pip install zc.buildout coverage anybadge
+        - mkdir -p eggs .buildout-cache
+        # zc.buildout 5.x (last release supporting Python 3.9) doesn't handle PEP 660
+        # editable installs: develop egg metadata must be generated into `src/`
+        - |
+            if python -c 'import sys; sys.exit(sys.version_info >= (3, 10))'; then
+                pip install hatchling hatch-vcs
+                python -c "from hatchling.build import prepare_metadata_for_build_wheel as p; print(p('src'))"
+            fi
+        - buildout -c buildout-ci.cfg buildout:eggs-directory=eggs buildout:download-cache=.buildout-cache
         - coverage erase
-        - coverage run ./bin/test | tee ./coverage/coverage.log
+        - coverage run bin/test
+        - coverage report
         - coverage xml
-        - GLOBAL_COVER=$(coverage report | grep TOTAL | awk '{print $4}' | cut -d '%' -f 1)
-        - anybadge --label=Coverage --file=./coverage/coverage.svg --value=$GLOBAL_COVER coverage
+        - mkdir -p coverage
+        - GLOBAL_COVER=$(coverage report --format=total)
+        - anybadge --label=Coverage --file=coverage/coverage.svg --value=$GLOBAL_COVER --overwrite coverage
         - echo "Global tests coverage is $GLOBAL_COVER %"
+    coverage: '/^TOTAL\s+.*\s+([0-9.]+)%/'
     artifacts:
+        when: always
         paths:
-            - ./coverage/
             - coverage.xml
+            - coverage/
+        expire_in: 1 week
 
-pylint:
-    stage: quality
-    allow_failure: true
-    script:
-        - pip install pylint-exit anybadge zc.buildout==3.2.0
-        - buildout
-        - mkdir ./pylint
-        - ./bin/pylint src/pyams_portal/ | tee ./pylint/pylint.log || pylint-exit $?
-        - PYLINT_SCORE=$(sed -n 's/^Your code has been rated at \([-0-9.]*\)\/.*/\1/p' ./pylint/pylint.log)
-        - anybadge --label=Pylint --file=./pylint/pylint.svg --value=$PYLINT_SCORE pylint
-        - echo "Pylint score is $PYLINT_SCORE"
-    artifacts:
-        paths:
-            - ./pylint/
-
-coverage:
-    stage: quality
-    allow_failure: true
-    image:
-        name: sonarsource/sonar-scanner-cli:4.3
-        entrypoint: [""]
-    variables:
-        SONAR_URL: http://sonar.dev-dsm.onf.fr
-        SONAR_HOST_URL: http://sonar.dev-dsm.onf.fr
-    script:
-        - sonar-scanner -Dsonar.qualitygate.wait=true
-    only:
-        - merge_requests
-        - master
-    except:
-        variables:
-            - $CODE_COVERAGE_DISABLED
-
+# ---------------------------------------------------------------------------
+# SonarCloud quality analysis, including Python test coverage
+# (coverage.xml from job `test-python`, Cobertura format, see the
+# `sonar.python.coverage.reportPaths` property in sonar-project.properties).
+# ---------------------------------------------------------------------------
 sonarcloud:
     stage: quality
     allow_failure: true
@@ -76,148 +191,82 @@ sonarcloud:
         entrypoint: [""]
     variables:
         SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
-        SONAR_URL: https://sonarcloud.io
-        SONAR_HOST_URL: https://sonarcloud.io
+        GIT_DEPTH: "0"
     cache:
         key: "${CI_JOB_NAME}"
         paths:
             - .sonar/cache
+    dependencies:
+        - test-js
+        - test-python
+    needs:
+        - job: test-js
+          artifacts: true
+        - job: test-python
+          artifacts: true
     script:
-        - sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.organization=pyams
-    only:
-        - merge_requests
-        - master
-    except:
-        variables:
-            - $SONARCLOUD_DISABLED
+        - sonar-scanner -Dsonar.qualitygate.wait=true ${SONAR_ORGANIZATION:+-Dsonar.organization=$SONAR_ORGANIZATION}
+    rules:
+        - if: '$SONARCLOUD_DISABLED'
+          when: never
+        - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+        - if: '$CI_COMMIT_BRANCH == "master"'
+        - if: '$CI_COMMIT_TAG'
 
-build-3.7:
-    stage: build
+# ---------------------------------------------------------------------------
+# Build the Python packages (sdist + wheel) including the built assets, on every
+# pipeline: `pyams_portal` only ships the production build(s), `pyams_portal_dev` (see
+# `packaging/dev`) the development build(s), installed by the `pyams_portal[dev]` extra.
+# The wheels are "pure Python" (py3-none-any): a single build serves every
+# supported Python version (3.9 → 3.15).
+# ---------------------------------------------------------------------------
+package:
+    stage: dist
+    image: python:3.13
+    <<: *all_pipelines
+    dependencies:
+        - build-assets
+    needs:
+        - job: build-assets
+          artifacts: true
+        - job: test-js
+          artifacts: false
+        - job: test-python
+          artifacts: false
     script:
-        - pip install zc.buildout==3.2.0
-        - buildout setup setup.py clean --all sdist
+        - python -m pip install --upgrade pip
+        - pip install build twine
+        - python -m build
+        # Development build (`dev/`), installed by the `pyams_portal[dev]` extra.
+        - python -m build packaging/dev --outdir dist
+        - twine check dist/*
     artifacts:
         paths:
-            - ./dist
-    only:
-        refs:
-            - tags
+            - dist/
+        expire_in: 1 month
 
-dist-3.7:
-    stage: dist
+# ---------------------------------------------------------------------------
+# Publish the packages built by `package` to PyPI with Twine.
+# CI/CD variables `PYPI_USERNAME` / `PYPI_PASSWORD`; can be disabled through the
+# `PYPI_UPLOAD_DISABLED` variable. `--skip-existing` makes a re-run harmless.
+# ---------------------------------------------------------------------------
+pypi-upload:
+    stage: deploy
+    image: python:3.13
+    dependencies:
+        - package
+    needs:
+        - job: package
+          artifacts: true
     script:
-        - pip install pip==24.0 setuptools==68.0.0 zc.buildout==3.2.0 zc.recipe.egg==2.0.7
-        - buildout
-        - ./bin/test
-        - buildout setup setup.py sdist bdist_wheel
         - pip install twine
         - twine upload --skip-existing dist/*
     variables:
         TWINE_USERNAME: $PYPI_USERNAME
         TWINE_PASSWORD: $PYPI_PASSWORD
-    only:
-        refs:
-            - tags
-    except:
-        variables:
-            - $PYPI_UPLOAD_DISABLED
-
-dist-3.8:
-    stage: dist
-    image: python:3.8
-    script:
-        - pip install pip==24.2 setuptools==68.0.0 zc.buildout==3.2.0 zc.recipe.egg==2.0.7
-        - buildout
-        - ./bin/test
-        - buildout setup setup.py bdist_wheel
-        - pip install twine
-        - twine upload --skip-existing dist/*
-    variables:
-        TWINE_USERNAME: $PYPI_USERNAME
-        TWINE_PASSWORD: $PYPI_PASSWORD
-    only:
-        refs:
-            - tags
-    except:
-        variables:
-            - $PYPI_UPLOAD_DISABLED
-
-dist-3.9:
-    stage: dist
-    image: python:3.9
-    script:
-        - pip install pip==24.2 setuptools==75.1.0 zc.buildout==4.1.12 zc.recipe.egg==3.0.0
-        - buildout
-        - ./bin/test
-        - buildout setup setup.py bdist_wheel
-        - pip install twine
-        - twine upload --skip-existing dist/*
-    variables:
-        TWINE_USERNAME: $PYPI_USERNAME
-        TWINE_PASSWORD: $PYPI_PASSWORD
-    only:
-        refs:
-            - tags
-    except:
-        variables:
-            - $PYPI_UPLOAD_DISABLED
-
-dist-3.10:
-    stage: dist
-    image: python:3.10
-    script:
-        - pip install pip==24.2 setuptools==75.1.0 zc.buildout==4.1.12 zc.recipe.egg==3.0.0
-        - buildout
-        - ./bin/test
-        - buildout setup setup.py bdist_wheel
-        - pip install twine
-        - twine upload --skip-existing dist/*
-    variables:
-        TWINE_USERNAME: $PYPI_USERNAME
-        TWINE_PASSWORD: $PYPI_PASSWORD
-    only:
-        refs:
-            - tags
-    except:
-        variables:
-            - $PYPI_UPLOAD_DISABLED
-
-dist-3.11:
-    stage: dist
-    image: python:3.11
-    script:
-        - pip install pip==24.2 setuptools==80.9.0 zc.buildout==4.1.12 zc.recipe.egg==3.0.0
-        - buildout
-        - ./bin/test
-        - buildout setup setup.py bdist_wheel
-        - pip install twine
-        - twine upload --skip-existing dist/*
-    variables:
-        TWINE_USERNAME: $PYPI_USERNAME
-        TWINE_PASSWORD: $PYPI_PASSWORD
-    only:
-        refs:
-            - tags
-    except:
-        variables:
-            - $PYPI_UPLOAD_DISABLED
-
-dist-3.12:
-    stage: dist
-    image: python:3.12
-    script:
-        - pip install pip==25.0.1 setuptools==80.9.0 zc.buildout==4.1.12 zc.recipe.egg==3.0.0
-        - buildout
-        - ./bin/test
-        - buildout setup setup.py bdist_wheel
-        - pip install twine
-        - twine upload --skip-existing dist/*
-    variables:
-        TWINE_USERNAME: $PYPI_USERNAME
-        TWINE_PASSWORD: $PYPI_PASSWORD
-    only:
-        refs:
-            - tags
-    except:
-        variables:
-            - $PYPI_UPLOAD_DISABLED
+    rules:
+        - if: '$PYPI_UPLOAD_DISABLED'
+          when: never
+        # only tagged releases: untagged commits get a local version
+        # (e.g. "3.0.1.dev3+gb84d37f60") which is rejected by PyPI
+        - if: '$CI_COMMIT_TAG'

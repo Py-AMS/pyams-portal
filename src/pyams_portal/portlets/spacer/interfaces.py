@@ -37,7 +37,7 @@ class ISpacerPortletRendererSettings(Interface):
     transparent = Bool(title=_("Transparent spacer?"),
                        description=_("If 'no', spacer background will be defined by "
                                      "selected color"),
-                       required=True,
+                       required=False,
                        default=True)
 
     background_color = ColorField(title=_("Background color"),
@@ -49,5 +49,5 @@ class ISpacerPortletRendererSettings(Interface):
     with_ruler = Bool(title=_("Horizontal ruler?"),
                       description=_("If 'yes', an horizontal ruler will be displayed in "
                                     "the middle of the spacer"),
-                      required=True,
+                      required=False,
                       default=False)

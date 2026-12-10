@@ -33,7 +33,7 @@ class IJumbotronPortletSettings(IPortletSettings):
 
     title = I18nTextLineField(title=_("Title"),
                               description=_("Main component title"),
-                              required=True)
+                              required=False)
 
     lead = I18nTextLineField(title=_("Leading text"),
                              description=_("Short text to be displayed below title"),
@@ -42,7 +42,7 @@ class IJumbotronPortletSettings(IPortletSettings):
     display_ruler = Bool(title=_("Display ruler"),
                          description=_("If 'yes', an horizontal line will be displayed "
                                        "between leading text and body"),
-                         required=True,
+                         required=False,
                          default=True)
 
     body = I18nTextField(title=_("Body"),

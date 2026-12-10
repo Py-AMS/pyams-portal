@@ -11,8 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ci": "vitest run --coverage",
-    "typecheck": "tsc --noEmit",
-    "gulp": "gulp --gulpfile gulpfile.cjs --cwd ."
+    "coverage:badge": "node components/scripts/coverage-badge.cjs",
+    "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "@myams/core": "^3.0.0",
@@ -45,19 +45,14 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.0.0",
     "@vitest/coverage-v8": "^3.2.0",
-    "gulp": "^4.0.2",
-    "gulp-clean-css": "^4.3.0",
-    "gulp-minify": "^3.1.0",
-    "gulp-rename": "^2.0.0",
-    "gulp-sass": "^5.1.0",
     "i18next": "^26.3.1",
     "jsdom": "^25.0.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-i18next": "^17.0.8",
     "sass": "^1.89.0",
-    "typescript": "^5.9.0",
+    "typescript": "^5.9.3",
     "vite": "^8.0.0",
-    "vitest": "^3.2.0"
+    "vitest": "^3.2.7"
   }
 }

@@ -19,16 +19,20 @@ from zope.annotation import IAttributeAnnotatable
 from zope.container.constraints import contains
 from zope.container.interfaces import IContainer
 from zope.contentprovider.interfaces import IContentProvider
-from zope.interface import Attribute, Interface
+from zope.interface import Attribute, Interface, Invalid, invariant
 from zope.location import ILocation
 from zope.location.interfaces import IContained
 from zope.schema import Bool, Choice, Int, List, Object, Text, TextLine
 
 from pyams_file.schema import ImageField
-from pyams_portal import _  # pylint: disable=ungrouped-imports
 from pyams_security.schema import PermissionField, PrincipalsSetField
 from pyams_skin.schema import BootstrapDevicesBooleanField
 from pyams_utils.schema import PersistentListField, PersistentMappingField
+
+__docformat__ = 'restructuredtext'
+
+from pyams_portal import _  # pylint: disable=ungrouped-imports
+
 
 MANAGE_TEMPLATE_PERMISSION = 'pyams_portal.ManageTemplate'
 '''Permission used to manage templates'''
@@ -151,13 +155,13 @@ class IPortletConfiguration(ILocation):
     inherit_parent = Bool(title=_("Inherit parent configuration?"),
                           description=_("This option is only available if context's parent is "
                                         "using the same template..."),
-                          required=True,
+                          required=False,
                           default=True)
 
     override_parent = Bool(title=_("Override parent configuration?"),
                            description=_("This option is only available if context's parent is "
                                          "using the same template..."),
-                           required=True,
+                           required=False,
                            default=False)
 
     settings = Object(title="Portlet local settings",
@@ -307,49 +311,103 @@ class ISlotConfiguration(Interface):
 
     visible = Bool(title=_("Visible slot?"),
                    description=_("Select 'no' to hide this slot..."),
-                   required=True,
+                   required=False,
                    default=True)
 
     container_css_class = TextLine(title=_("Container CSS class"),
                                    description=_("CSS class applied to this slot container"),
                                    required=False)
 
-    xs_width = Int(title=_("Extra small device width"),
+    xs_width = Int(title=_("Extra small devices width"),
                    description=_("Slot width, in columns count, on extra small devices "
                                  "(&lt; 576 pixels); set to 0 to hide the slot"),
                    required=False,
                    min=0,
-                   max=12)
+                   max=12,
+                   default=12)
 
-    sm_width = Int(title=_("Small device width"),
+    xs_offset = Int(title=_("Extra small devices offset"),
+                    description=_("Slot offset, in columns count, on extra small devices "
+                                  "(&lt; 576 pixels); set to 0 to disable offset"),
+                    required=False,
+                    min=0,
+                    max=12,
+                    default=0)
+
+    sm_width = Int(title=_("Small devices width"),
                    description=_("Slot width, in columns count, on small devices "
                                  "(&gt;= 576 pixels); set to 0 to hide the slot"),
                    required=False,
                    min=0,
-                   max=12)
+                   max=12,
+                   default=12)
+
+    sm_offset = Int(title=_("Small devices offset"),
+                    description=_("Slot offset, in columns count, on small devices "
+                                  "(&gt;= 576 pixels); set to 0 to disable offset"),
+                    required=False,
+                    min=0,
+                    max=12,
+                    default=0)
 
     md_width = Int(title=_("Medium devices width"),
                    description=_("Slot width, in columns count, on medium desktop devices "
                                  "(&gt;= 768 pixels); set to 0 to hide the slot"),
                    required=False,
                    min=0,
-                   max=12)
+                   max=12,
+                   default=12)
+
+    md_offset = Int(title=_("Medium devices offset"),
+                    description=_("Slot offset, in columns count, on medium desktop devices "
+                                  "(&gt;= 768 pixels); set to 0 to disable offset"),
+                    required=False,
+                    min=0,
+                    max=12,
+                    default=0)
 
     lg_width = Int(title=_("Large devices width"),
                    description=_("Slot width, in columns count, on large desktop devices "
                                  "(&gt;= 992 pixels); set to 0 to hide the slot"),
                    required=False,
                    min=0,
-                   max=12)
+                   max=12,
+                   default=12)
+
+    lg_offset = Int(title=_("Large devices offset"),
+                    description=_("Slot offset, in columns count, on large desktop devices "
+                                  "(&gt;= 992 pixels); set to 0 to disable offset"),
+                    required=False,
+                    min=0,
+                    max=12,
+                    default=0)
 
     xl_width = Int(title=_("Extra-large devices width"),
                    description=_("Slot width, in columns count, on extra large desktop devices "
                                  "(&gt;= 1200 pixels); set to 0 to hide the slot"),
                    required=False,
                    min=0,
-                   max=12)
+                   max=12,
+                   default=12)
 
-    css_class = TextLine(title=_("CSS class"),
+    xl_offset = Int(title=_("Extra-large devices offset"),
+                    description=_("Slot offset, in columns count, on extra large desktop devices "
+                                  "(&gt;= 1200 pixels); set to 0 to disable offset"),
+                    required=False,
+                    min=0,
+                    max=12,
+                    default=0)
+
+    @invariant
+    def check_widths(data):
+        """Check slot width and offset for each device"""
+        for device in ('xs', 'sm', 'md', 'lg', 'xl'):
+            width = getattr(data, f'{device}_width', 12)
+            offset = getattr(data, f'{device}_offset', 0)
+            if (width + offset) > 12:
+                raise Invalid(_("Sum of width and offset can't exceed 12 for any device!"))
+
+    css_class = TextLine(title=_("Slot CSS class"),
                          description=_("CSS class applied to this slot"),
                          required=False)
 
@@ -375,6 +433,12 @@ class ISlotConfiguration(Interface):
 
     def set_width(self, width, device=None):
         """Set width in columns count for given device"""
+
+    def get_offset(self, device=None):
+        """Get slot offset for each or given device"""
+
+    def set_offset(self, width, device=None):
+        """Set offset in columns count for given device"""
 
 
 class ISlotRenderer(IContentProvider):
@@ -434,6 +498,12 @@ class IPortalTemplateConfiguration(IContained):
 
     def set_slot_width(self, slot_name, device, width):
         """Set slot width for given device"""
+
+    def get_slots_offset(self, device=None):
+        """Get slots offset for given or all device(s)"""
+
+    def set_slot_offset(self, slot_name, device, offset):
+        """Set slot offset for given device"""
 
     def get_slot_configuration(self, slot_name):
         """Get slot configuration for given slot"""
@@ -500,7 +570,7 @@ class IPortalTemplateContainer(IContainer, IAttributeAnnotatable):
     show_home_menu = Bool(title=_("Access menu from home"),
                           description=_("If 'yes', a menu will be displayed to get access to "
                                         "portal templates container from site admin home page"),
-                          required=True,
+                          required=False,
                           default=False)
 
     last_portlet_id = Int(title="Last portlet ID",
@@ -562,18 +632,18 @@ class IPortalPage(IAttributeAnnotatable):
 
     inherit_parent = Bool(title=_("Inherit parent template?"),
                           description=_("Should we reuse parent template?"),
-                          required=True,
+                          required=False,
                           default=True)
 
     override_parent = Bool(title=_("Override parent template?"),
                            description=_("Should we override parent template?"),
-                           required=True,
+                           required=False,
                            default=False)
 
     use_local_template = Bool(title=_("Use local template?"),
                               description=_("If 'yes', you can define a custom local template "
                                             "instead of a shared template"),
-                              required=True,
+                              required=False,
                               default=False)
 
     local_template = Object(title=_("Local template"),
@@ -583,7 +653,7 @@ class IPortalPage(IAttributeAnnotatable):
 
     use_shared_template = Bool(title=_("Use shared template?"),
                                description=_("If 'yes', you can select a shared template"),
-                               required=True,
+                               required=False,
                                default=True)
 
     shared_template = Choice(title=_("Page template"),

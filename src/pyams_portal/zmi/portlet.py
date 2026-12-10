@@ -18,11 +18,11 @@ This module defines portlets management components.
 import json
 
 from pyramid.httpexceptions import HTTPBadRequest, HTTPNotFound
-from pyramid.renderers import render
 from pyramid.view import view_config
 from zope.component import ComponentLookupError
 from zope.interface import Interface, alsoProvides, implementer
 
+from myams_js.interfaces import IUIConfiguration
 from pyams_form.ajax import AJAXFormRenderer, ajax_form_config
 from pyams_form.field import Fields
 from pyams_form.form import get_form_weight
@@ -37,22 +37,26 @@ from pyams_portal.interfaces import HIDDEN_RENDERER_NAME, IPortalContext, IPorta
 from pyams_portal.page import check_local_template, portal_context_portlets_configuration
 from pyams_portal.portlet import LOGGER
 from pyams_portal.skin import PORTLETS_CACHE_NAME, PORTLETS_CACHE_NAMESPACE, PORTLETS_CACHE_REGION
-from pyams_portal.zmi.interfaces import IPortletConfigurationEditor, IPortletRendererSettingsEditForm
+from pyams_portal.zmi.interfaces import IPortalTemplatePortletEditForm, IPortletConfigurationEditor, \
+    IPortletRendererSettingsEditForm
 from pyams_portal.zmi.widget import RendererSelectFieldWidget
+from pyams_skin.interfaces import BOOTSTRAP_SIZES
 from pyams_skin.interfaces.view import IModalPage
-from pyams_skin.interfaces.viewlet import IHeaderViewletManager
+from pyams_skin.interfaces.viewlet import IHelpViewletManager
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config, get_adapter_weight
 from pyams_utils.cache import get_cache
-from pyams_utils.dict import merge_dict
+from pyams_utils.dict import camel_dict, merge_dict
+from pyams_utils.interfaces import MISSING_INFO
 from pyams_utils.registry import get_utility
 from pyams_utils.traversing import get_parent
 from pyams_utils.url import absolute_url
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminModalAddForm, AdminModalEditForm, FormGroupChecker
-from pyams_zmi.helper.event import get_json_widget_refresh_callback
+from pyams_zmi.helper.event import get_json_widget_refresh_event
 from pyams_zmi.interfaces import IAdminLayer, IObjectHint, IObjectLabel, TITLE_SPAN_BREAK
 from pyams_zmi.interfaces.form import IFormTitle, IPropertiesEditForm
+from pyams_zmi.ui.form import FormGroupCheckerUIConfiguration
 from pyams_zmi.utils import get_object_label
 
 __docformat__ = 'restructuredtext'
@@ -135,81 +139,110 @@ class PortalTemplatePortletAddFormRenderer(ContextRequestViewAdapter):
         """AJAX form renderer"""
         if changes is None:
             return None
-        portlets_config = IPortalPortletsConfiguration(self.context)
+        template = self.context
+        request = self.request
+        translate = request.localizer.translate
+        portlets_config = IPortalPortletsConfiguration(template)
         config = portlets_config.get_portlet_configuration(changes['portlet_id'])
         settings = config.settings
-        previewer = self.request.registry.queryMultiAdapter(
-            (self.context, self.request, self, settings), IPortletPreviewer)
+        previewer = request.registry.queryMultiAdapter(
+            (template, request, self, settings), IPortletPreviewer)
         if previewer is not None:
             previewer.update()
-            changes['preview'] = render('templates/portlet-preview.pt', {
-                'config': config,
-                'can_change': True,
-                'can_delete': IPortalTemplate.providedBy(self.context),
-                'label': config.get_portlet().label,
-                'portlet': previewer.render(),
-                'visible': settings.visible
-            }, request=self.request)
-        return {
+        return camel_dict({
             'status': 'success',
-            'callback': 'MyAMS.portal.template.addPortletCallback',
-            'options': changes
-        }
+            '@myams.events': [{
+                'type': 'portal:portlet:add',
+                'payload': {
+                    'id': 'template-layout',
+                    'slot_name': changes['slot_name'],
+                    'portlet': {
+                        'id': changes['portlet_id'],
+                        'name': config.portlet_name,
+                        'label': config.get_portlet().label,
+                        'renderer': translate(settings.get_renderer().label),
+                        'devices': {
+                            device: settings.devices_visibility.get(device, True)
+                            for device in BOOTSTRAP_SIZES
+                        },
+                        'preview': previewer.render() if previewer is not None else MISSING_INFO,
+                        'inherit_parent': config.inherit_parent if config.can_inherit else None
+                    }
+                }
+            }]
+        })
 
 
 @view_config(name='drop-template-portlet.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='drop-template-portlet.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def drop_template_portlet(request):
     """Drop portlet icon to slot"""
-    context = request.context
-    check_local_template(context)
-    portlet_name = request.params.get('portlet_name')
-    slot_name = request.params.get('slot_name')
-    tmpl_config = IPortalTemplateConfiguration(context)
+    template = request.context
+    check_local_template(template)
+    portlet_name = request.get_param('portlet_name')
+    slot_name = request.get_param('slot_name')
+    tmpl_config = IPortalTemplateConfiguration(template)
     changes = tmpl_config.add_portlet(portlet_name, slot_name)
-    portlets_config = IPortalPortletsConfiguration(context)
+    portlets_config = IPortalPortletsConfiguration(template)
     config = portlets_config.get_portlet_configuration(changes['portlet_id'])
     settings = config.settings
-    previewer = request.registry.queryMultiAdapter((context, request, None, settings),
+    previewer = request.registry.queryMultiAdapter((template, request, None, settings),
                                                    IPortletPreviewer)
     if previewer is not None:
         previewer.update()
-        changes['preview'] = render('templates/portlet-preview.pt', {
-            'config': config,
-            'can_change': True,
-            'can_delete': IPortalTemplate.providedBy(config.__parent__),
-            'label': config.get_portlet().label,
-            'portlet': previewer.render()
-        }, request=request)
-    return {
-        'status': 'callback',
-        'close_form': False,
-        'callback': 'MyAMS.portal.template.addPortletCallback',
-        'options': changes
-    }
+    translate = request.localizer.translate
+    return camel_dict({
+        'status': 'success',
+        'keep_modal_open': True,
+        '@myams.events': [{
+            'type': 'portal:portlet:add',
+            'payload': {
+                'id': 'template-layout',
+                'slot_name': changes['slot_name'],
+                'portlet': {
+                    'id': changes['portlet_id'],
+                    'name': config.portlet_name,
+                    'label': translate(config.get_portlet().label),
+                    'renderer': settings.get_renderer().label,
+                    'devices': {
+                        device: settings.devices_visibility.get(device, True)
+                        for device in BOOTSTRAP_SIZES
+                    },
+                    'preview': changes.get('preview', MISSING_INFO),
+                    'inherit_parent': config.inherit_parent if config.can_inherit else None
+                }
+            }
+        }]
+    })
 
 
 @view_config(name='get-renderers.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TEMPLATE_PERMISSION)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='GET',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='get-renderers.json',
-             context=IPortalContext, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TEMPLATE_PERMISSION)
+             context=IPortalContext,
+             request_type=IPyAMSLayer, request_method='GET',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
+@view_config(name='get-renderers.json',
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='GET',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def get_renderers(request):
     """Portlet settings renderer getter"""
-    page_name = request.params.get('page_name', '')
+    page_name = request.get_param('page_name', '')
     try:
         configuration = portal_context_portlets_configuration(request.context, page_name)
     except ComponentLookupError:
         raise HTTPBadRequest("Bad page name")
     try:
-        portlet_id = int(request.params.get('portlet_id'))
+        portlet_id = int(request.get_param('portlet_id'))
     except (TypeError, ValueError):
         raise HTTPBadRequest("Missing portlet ID")
     portlet_config = configuration.get_portlet_configuration(portlet_id)
@@ -234,14 +267,13 @@ def get_renderers(request):
             else:
                 src = '/--static--/pyams_portal/img/unknown.png'
         terms.append({
-            'id': renderer_name,
-            'text': translate(renderer.label),
-            'selected': settings.renderer == renderer_name,
-            'img': src
+            'value': renderer_name,
+            'label': translate(renderer.label),
+            'image': src
         })
     return {
         'status': 'success',
-        'items': terms
+        'options': terms
     }
 
 
@@ -251,6 +283,7 @@ def get_renderers(request):
 @ajax_form_config(name='portlet-properties.html',
                   context=IPortalPage, layer=IPyAMSLayer,
                   permission=MANAGE_TEMPLATE_PERMISSION)
+@implementer(IPortalTemplatePortletEditForm)
 class PortalTemplatePortletEditForm(PortalTemplatePortletMixinForm, AdminModalEditForm):
     """Portal template portlet properties edit form"""
 
@@ -262,7 +295,7 @@ class PortalTemplatePortletEditForm(PortalTemplatePortletMixinForm, AdminModalEd
     def __init__(self, context, request):
         super().__init__(context, request)
         self.initial_context = context
-        portlet_id = int(request.params.get('{}widgets.portlet_id'.format(self.prefix)))
+        portlet_id = request.get_param('form.widgets.portlet_id', type=int)
         self.portlet_config = portlet_config = IPortalPortletsConfiguration(self.context) \
             .get_portlet_configuration(portlet_id)
         if portlet_config is None:
@@ -304,31 +337,36 @@ class PortalTemplatePortletEditFormRenderer(AJAXFormRenderer):
         settings = config.settings
         previewer = self.request.registry.queryMultiAdapter(
             (self.context, self.request, self.form, settings), IPortletPreviewer)
+        if previewer is not None:
+            previewer.update()
+        translate = self.request.localizer.translate
         result = {
             'status': 'success' if changes else 'info',
-            'callbacks': [{
-                'callback': 'MyAMS.portal.template.editPortletCallback',
-                'options': {
-                    'portlet_id': config.portlet_id,
-                    'inherit_parent': config.inherit_parent
+            '@myams.events': [{
+                'type': 'portal:portlet:reload',
+                'payload': {
+                    'id': 'template-layout',
+                    'portlet': {
+                        'id': config.portlet_id,
+                        'name': config.portlet_name,
+                        'label': translate(config.get_portlet().label),
+                        'renderer': translate(settings.get_renderer().label),
+                        'devices': {
+                            device: settings.devices_visibility.get(device, True)
+                            for device in BOOTSTRAP_SIZES
+                        },
+                        'preview': previewer.render() if previewer is not None else MISSING_INFO,
+                        'inherit_parent': config.inherit_parent if config.can_inherit else None
+                    }
                 }
             }]
         }
-        if 'autosubmit' in self.request.params:
-            result['closeForm'] = False
-        if previewer is not None:
-            previewer.update()
-            result['callbacks'][0]['options']['preview'] = render('templates/portlet-preview.pt', {
-                'config': config,
-                'can_change': True,
-                'can_delete': IPortalTemplate.providedBy(config.__parent__),
-                'label': config.get_portlet().label,
-                'portlet': previewer.render()
-            }, request=self.request)
+        if self.request.get_param('autosubmit') is not None:
+            result['keep_modal_open'] = True
         output = super().render(changes)
         if output:
             merge_dict(output, result)
-        return result
+        return camel_dict(result)
 
 
 @adapter_config(name='inherit',
@@ -357,11 +395,35 @@ class PortletConfigurationInheritGroup(FormGroupChecker):
         return self.parent_form.portlet.settings_factory
 
 
+@adapter_config(required=(PortletConfigurationInheritGroup, IAdminLayer),
+                provides=IUIConfiguration)
+class PortletConfigurationInheritGroupUIConfiguration(FormGroupCheckerUIConfiguration):
+    """Portlet configuration inherit group UI configuration"""
+
+    def to_ui_config(self, **kwargs):
+        return merge_dict({
+            'fieldset': {
+                'switch_reactions': [{
+                    'submit': {
+                        'payload': {
+                            'autosubmit': True
+                        }
+                    }
+                }]
+            }
+        }, super().to_ui_config(**kwargs))
+
+
 @viewlet_config(name='help',
-                context=Interface, layer=IAdminLayer, view=PortletConfigurationInheritGroup,
-                manager=IHeaderViewletManager, weight=10)
+                context=Interface, layer=IAdminLayer, view=PortalTemplatePortletEditForm,
+                manager=IHelpViewletManager, weight=10)
 class PortalTemplatePortletEditFormHelp(AlertMessage):
     """Portal template portlet edit form help"""
+
+    def __new__(cls, context, request, view, manager):  # pylint: disable=unused-argument
+        if not view.portlet_config.can_inherit:
+            return None
+        return AlertMessage.__new__(cls)
 
     status = 'warning'
     _message = _("WARNING: portlet configuration is saved immediately when inherit mode is "
@@ -413,40 +475,48 @@ class PortletConfigurationEditFormRenderer(AJAXFormRenderer):
                                    PORTLETS_CACHE_NAMESPACE)
         portlets_cache.clear()
         # return notice on renderer update
-        if 'renderer' in changes.get(IPortletSettings, ()):
-            result = {}
-            renderer = self.context.get_renderer(self.request)
-            if (renderer is not None) and \
-                    (renderer.target_interface is None) and \
-                    (renderer.settings_interface is not None):
-                translate = self.request.localizer.translate
-                result.update({
-                    'closeForm': False,
-                    'smallbox': {
-                        'status': 'info',
-                        'timeout': 5000,
-                        'message': translate(_("You changed selected portlet renderer. "
-                                               "Don't omit to check new renderer settings..."))
-                    }
-                })
-                result.setdefault('callbacks', []).append(
-                    get_json_widget_refresh_callback(self.form, 'renderer', self.request)
-                )
-            return result
+        if (('override_parent' in changes.get(IPortletConfiguration, ())) or
+                ('renderer' in changes.get(IPortletSettings, ()))):
+            if not IPortletConfiguration(self.context).inherit_parent:
+                result = {}
+                renderer = self.context.get_renderer(self.request)
+                if (renderer is not None) and \
+                        (renderer.target_interface is None) and \
+                        (renderer.settings_interface is not None):
+                    translate = self.request.localizer.translate
+                    result.update({
+                        'keep_modal_open': True,
+                        '@myams.events': [{
+                            'type': 'toast:show',
+                            'payload': {
+                                'variant': 'info',
+                                'title': translate(_("Updated renderer")),
+                                'message': translate(_("You changed renderer selection. Don't omit to "
+                                                       "check new renderer properties...")),
+                                'duration': 10000
+                            }
+                        }]
+                    })
+                    result.setdefault('@myams.events', []).append(
+                        get_json_widget_refresh_event(self.form, 'renderer', self.request)
+                    )
+                return result
         return None
 
 
 @view_config(name='set-template-portlet-order.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='set-template-portlet-order.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def set_template_portlet_order(request):
     """Set template portlet order"""
     context = request.context
     check_local_template(context)
-    order = json.loads(request.params.get('order'))
+    order = json.loads(request.get_param('order'))
     order['from'] = int(order['from'])
     order['to']['portlet_ids'] = list(map(int, order['to']['portlet_ids']))
     IPortalTemplateConfiguration(context).set_portlet_order(order)
@@ -456,17 +526,19 @@ def set_template_portlet_order(request):
 
 
 @view_config(name='delete-template-portlet.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='delete-template-portlet.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def delete_template_portlet(request):
     """Delete template portlet"""
     context = request.context
     check_local_template(context)
     config = IPortalTemplateConfiguration(context)
-    config.delete_portlet(int(request.params.get('portlet_id')))
+    config.delete_portlet(int(request.get_param('portlet_id')))
     return {
         'status': 'success'
     }
@@ -553,7 +625,7 @@ class PortletRendererSettingsEditFormRenderer(ContextRequestViewAdapter):
         portlets_cache.clear()
         return {
             'status': 'success',
-            'message': self.request.localizer.translate(self.view.success_message)
+            '@myams.message': self.request.localizer.translate(self.view.success_message)
         }
 
 

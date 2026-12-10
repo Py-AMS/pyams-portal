@@ -21,7 +21,8 @@ from zope.schema.vocabulary import SimpleTerm, SimpleVocabulary
 from zope.traversing.interfaces import ITraversable
 
 from pyams_layer.interfaces import IPyAMSLayer
-from pyams_portal.interfaces import ALL_PORTLETS_RENDERERS_VOCABULARY, IPortalContext, IPortalContextIndexPage, \
+from pyams_portal.interfaces import ALL_PORTLETS_RENDERERS_VOCABULARY, HIDDEN_RENDERER_NAME, IPortalContext, \
+    IPortalContextIndexPage, \
     IPortalTemplateConfiguration, IPortlet, IPortletConfiguration, IPortletRenderer, IPortletRendererSettings, \
     IPortletSettings, PORTLET_RENDERERS_VOCABULARY, PORTLET_RENDERER_SETTINGS_KEY, PREVIEW_MODE
 from pyams_portal.portlet import LOGGER
@@ -103,7 +104,8 @@ class PortletRenderer(PortletContentProvider):
     @property
     def use_portlets_cache(self):
         """Cache usage flag getter"""
-        return not bool(self.request.params)
+        request = self.request
+        return not bool(request.params if request.method == 'GET' else request.json_body)
 
     def get_cache_key(self):
         """Cache key getter"""
@@ -225,7 +227,7 @@ class PortletSettingsRendererSettingsSublocations(ContextAdapter):
 # Common renderers
 #
 
-@adapter_config(name='hidden',
+@adapter_config(name=HIDDEN_RENDERER_NAME,
                 required=(IPortalContext, IPyAMSLayer, Interface, IPortletSettings),
                 provides=IPortletRenderer)
 class HiddenPortletRenderer(PortletRenderer):

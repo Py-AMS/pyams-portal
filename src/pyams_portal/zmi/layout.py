@@ -23,6 +23,8 @@ from pyramid.view import view_config
 from zope.copy import copy
 from zope.interface import Interface, implementer
 
+from myams_js.interfaces import IContentUIConfiguration
+from myams_js.ui import get_icon_name
 from pyams_form.ajax import ajax_form_config
 from pyams_form.button import Buttons, handler
 from pyams_form.field import Fields
@@ -39,15 +41,18 @@ from pyams_security.interfaces import IViewContextPermissionChecker
 from pyams_security.interfaces.base import FORBIDDEN_PERMISSION
 from pyams_security.permission import get_edit_permission
 from pyams_site.interfaces import ISiteRoot
+from pyams_skin.interfaces import BOOTSTRAP_SIZES
 from pyams_skin.interfaces.viewlet import IBreadcrumbItem, IHelpViewletManager
 from pyams_skin.schema.button import CloseButton, SubmitButton
 from pyams_skin.viewlet.help import AlertMessage
 from pyams_skin.viewlet.menu import MenuItem
 from pyams_template.template import template_config
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
+from pyams_utils.interfaces import MISSING_INFO
 from pyams_utils.interfaces.intids import IUniqueID
 from pyams_utils.registry import query_utility
 from pyams_utils.traversing import get_parent
+from pyams_utils.url import absolute_url
 from pyams_viewlet.manager import viewletmanager_config
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminModalAddForm
@@ -55,6 +60,8 @@ from pyams_zmi.interfaces import IAdminLayer, IInnerAdminView, TITLE_SPAN_BREAK
 from pyams_zmi.interfaces.form import IFormTitle
 from pyams_zmi.interfaces.viewlet import IContentManagementMenu, IContextActionsDropdownMenu, IMenuHeader, \
     IPropertiesMenu, ISiteManagementMenu
+from pyams_zmi.ui import InnerPageUIConfiguration
+from pyams_zmi.ui.action import get_json_navigation_event
 from pyams_zmi.utils import get_object_label
 from pyams_zmi.zmi.viewlet.breadcrumb import AdminLayerBreadcrumbItem
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
@@ -98,7 +105,6 @@ class PortalTemplateBreadcrumbItem(AdminLayerBreadcrumbItem):
 @pagelet_config(name='layout.html',
                 context=IPortalTemplate, layer=IPyAMSLayer,
                 permission=MANAGE_TEMPLATE_PERMISSION)
-@template_config(template='templates/layout.pt', layer=IAdminLayer)
 @implementer(IInnerAdminView)
 class PortalTemplateLayoutView:  # pylint: disable=no-member
     """Portal template layout view"""
@@ -137,7 +143,7 @@ class PortalTemplateLayoutView:  # pylint: disable=no-member
     @property
     def can_change(self):
         """Change checker"""
-        return self.request.has_permission(MANAGE_TEMPLATE_PERMISSION)
+        return self.request.has_permission(MANAGE_TEMPLATE_PERMISSION, context=self.get_context())
 
     @reify
     def template_configuration(self):
@@ -201,16 +207,118 @@ class PortalTemplateLayoutView:  # pylint: disable=no-member
         return ''
 
 
+@adapter_config(required=(PortalTemplateLayoutView, IAdminLayer),
+                provides=IContentUIConfiguration)
+class PortalTemplateLayoutViewUIConfiguration(InnerPageUIConfiguration):
+    """Portal template layout view UI configuration"""
+
+    def to_ui_config(self, **kwargs):
+        """UI configuration getter"""
+        layout = self.context
+        can_edit = bool(layout.can_change)
+        return {
+            'component': 'pyams_portal.page',
+            'props': {
+                'id': 'template-layout',
+                'page_name': layout.page_name,
+                'location': absolute_url(layout.get_portal_page(), self.request),
+                'can_change': can_edit,
+                'can_delete_portlets': can_edit,
+                'device': 'lg',
+                'show_devices_selector': True,
+                'toolbar_portlets': self.get_toolbar_configuration(),
+                'rows': self.get_rows_configuration()
+            }
+        }
+
+    # def get_card_config(self, result: list, view: IInnerPage, request: IRequest, **kwargs) -> dict:
+    #     """Main view card getter"""
+    #     result = super().get_card_config(result, view, request, **kwargs)
+        
+
+    def get_toolbar_configuration(self):
+        """Toolbar configuration getter"""
+        layout = self.context
+        translate = self.request.localizer.translate
+        return [{
+            'name': portlet.name,
+            'label': translate(portlet.label),
+            'icon': get_icon_name(portlet.toolbar_css_class)
+        } for portlet in layout.selected_portlets]
+
+    def get_rows_configuration(self):
+        """Rows configuration getter"""
+        layout = self.context
+        template_config = layout.template_configuration
+        return [{
+            'slots': self.get_slots_configuration(row)
+        } for row in range(template_config.rows)]
+
+    def get_slots_configuration(self, row: int):
+        """Slots configuration getter"""
+        layout = self.context
+        template_config = layout.template_configuration
+        slots = []
+        for slot_name in template_config.get_slots(row):
+            slot_config = template_config.get_slot_configuration(slot_name)
+            slots.append({
+                'name': slot_name,
+                'visible': slot_config.visible,
+                'widths': {
+                    device: getattr(slot_config, f'{device}_width', 12)
+                    for device in BOOTSTRAP_SIZES
+                },
+                'offsets': {
+                    device: getattr(slot_config, f'{device}_offset', 0)
+                    for device in BOOTSTRAP_SIZES
+                },
+                'css_class': slot_config.css_class,
+                'portlets': self.get_portlets_configuration(row, slot_name)
+            })
+        return slots
+
+    def get_portlets_configuration(self, row: int, slot_name: str):
+        """Portlets configuration getter"""
+        layout = self.context
+        request = self.request
+        translate = request.localizer.translate
+        template_config = layout.template_configuration
+        portlets_config = layout.portlets_configuration
+        portlets = []
+        for portlet_id in template_config.slot_config[slot_name].portlet_ids:
+            portlet_config = portlets_config.get_portlet_configuration(portlet_id)
+            settings = portlet_config.settings
+            previewer = request.registry.queryMultiAdapter((layout.get_context(), request, layout, settings),
+                                                           IPortletPreviewer)
+            if previewer is not None:
+                previewer.update()
+            portlets.append({
+                'id': portlet_id,
+                'name': portlet_config.portlet_name,
+                'label': layout.get_portlet_label(portlet_config.portlet_name),
+                'renderer': translate(settings.get_renderer().label),
+                'devices': {
+                    device: settings.devices_visibility.get(device, True)
+                    for device in BOOTSTRAP_SIZES
+                },
+                'preview': previewer.render() if previewer is not None else MISSING_INFO,
+                'inherit_parent': portlet_config.inherit_parent if portlet_config.can_inherit else None
+            })
+        return portlets
+
+
 #
 # Rows views
 #
 
 @view_config(name='add-template-row.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='add-template-row.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def add_template_row(request):
     """Add template raw"""
     context = request.context
@@ -222,17 +330,19 @@ def add_template_row(request):
 
 
 @view_config(name='set-template-row-order.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='set-template-row-order.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def set_template_row_order(request):
     """Set template rows order"""
     context = request.context
     check_local_template(context)
     config = IPortalTemplateConfiguration(context)
-    row_ids = map(int, json.loads(request.params.get('rows')))
+    row_ids = map(int, json.loads(request.get_param('rows')))
     config.set_row_order(row_ids)
     return {
         'status': 'success'
@@ -240,17 +350,19 @@ def set_template_row_order(request):
 
 
 @view_config(name='delete-template-row.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='delete-template-row.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def delete_template_row(request):
     """Delete template row"""
     context = request.context
     check_local_template(context)
     config = IPortalTemplateConfiguration(context)
-    config.delete_row(int(request.params.get('row_id')))
+    config.delete_row(request.get_param('row_id', type=int))
     return {
         'status': 'success'
     }
@@ -411,5 +523,8 @@ class PortalContextTemplateShareFormRenderer(ContextRequestViewAdapter):
         if changes is None:
             return None
         return {
-            'status': 'reload'
+            'status': 'success',
+            '@myams.events': [
+                get_json_navigation_event('content')
+            ]
         }

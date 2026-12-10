@@ -44,32 +44,32 @@ class ICarouselPortletRendererSettings(Interface):
 
     automatic_slide = Bool(title=_("Automatic sliding"),
                            description=_("If 'no', sliding will only be activated manually"),
-                           required=True,
+                           required=False,
                            default=True)
 
     fade_effect = Bool(title=_("Fade effect"),
                        description=_("If 'yes', slide to slide animation will use a fade effect "
                                      "instead of lateral sliding"),
-                       required=True,
+                       required=False,
                        default=False)
 
     display_controls = Bool(title=_("Display controls"),
                             description=_("If 'yes', display arrows to navigate between slides"),
-                            required=True,
+                            required=False,
                             default=False)
 
     display_indicators = Bool(title=_("Display indicators"),
                               description=_("If 'yes', display indicators to show position of "
                                             "current slide"),
-                              required=True,
+                              required=False,
                               default=False)
 
     display_captions = Bool(title=_("Display captions"),
                             description=_("If 'no', slides titles and leads are not displayed"),
-                            required=True,
+                            required=False,
                             default=True)
 
     enable_touch = Bool(title=_("Enable swiping"),
                         description=_("If 'no', touch events will be disabled on touchscreens"),
-                        required=True,
+                        required=False,
                         default=True)

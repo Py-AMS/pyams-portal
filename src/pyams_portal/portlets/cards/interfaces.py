@@ -36,7 +36,7 @@ class ICard(IContained):
     """Bootstrap card interface"""
 
     visible = Bool(title=_("Visible card?"),
-                   required=True,
+                   required=False,
                    default=True)
 
     title = I18nTextLineField(title=_("Card's title"),

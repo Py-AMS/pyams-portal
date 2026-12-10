@@ -1,6 +1,11 @@
 Changelog
 =========
 
+3.0.0
+-----
+ - full refactoring for PyAMS and MyAMS v3
+ - updated Python support for versions 3.9 to 3.15
+
 2.6.2
 -----
  - added check for null value when getting portlet renderer settings

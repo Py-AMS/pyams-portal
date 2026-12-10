@@ -21,21 +21,28 @@ from pyramid.events import subscriber
 from pyramid.view import view_config
 from zope.interface import Interface, Invalid, alsoProvides
 
+from myams_js.interfaces import IUIConfiguration
 from pyams_form.ajax import ajax_form_config
 from pyams_form.field import Fields
+from pyams_form.group import Group
 from pyams_form.interfaces import HIDDEN_MODE
 from pyams_form.interfaces.form import IAJAXFormRenderer, IDataExtractedEvent, IFormContent, IGroup
 from pyams_layer.interfaces import IPyAMSLayer
-from pyams_portal.interfaces import IPortalPage, IPortalTemplate, \
-    IPortalTemplateConfiguration, IPortalTemplateContainer, ISlot, ISlotConfiguration, \
-    MANAGE_TEMPLATE_PERMISSION
+from pyams_portal.interfaces import IPortalPage, IPortalTemplate, IPortalTemplateConfiguration, \
+    IPortalTemplateContainer, ISlot, ISlotConfiguration, MANAGE_TEMPLATE_PERMISSION
 from pyams_portal.page import check_local_template
+from pyams_skin.interfaces import BOOTSTRAP_SIZES
+from pyams_skin.interfaces.viewlet import IFormHeaderViewletManager
+from pyams_skin.viewlet.help import AlertMessage
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config
+from pyams_utils.dict import camel_dict, merge_dict
 from pyams_utils.interfaces.data import IObjectData
 from pyams_utils.registry import get_utility
+from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminModalAddForm, AdminModalEditForm, FormGroupSwitcher
 from pyams_zmi.interfaces import IAdminLayer, TITLE_SPAN_BREAK
 from pyams_zmi.interfaces.form import IFormTitle
+from pyams_zmi.ui.form import FormGroupSwitcherUIConfiguration
 from pyams_zmi.utils import get_object_label
 
 __docformat__ = 'restructuredtext'
@@ -84,7 +91,7 @@ class PortalTemplateSlotAddForm(PortalTemplateSlotMixinForm, AdminModalAddForm):
 
     def update_widgets(self, prefix=None):
         super().update_widgets()
-        row_id = self.request.params.get('{0}{1}row_id'.format(self.prefix,
+        row_id = self.request.get_param('{0}{1}row_id'.format(self.prefix,
                                                                self.widgets.prefix))
         if row_id:
             row_id_widget = self.widgets.get('row_id')
@@ -154,14 +161,25 @@ class PortalTemplateSlotAddFormAJAXRenderer(ContextRequestViewAdapter):
         """AJAX form renderer"""
         if changes is None:
             return None
-        return {
+        slot_name = changes[1]
+        template_config = IPortalTemplateConfiguration(self.context)
+        slot_config = template_config.slot_config[slot_name]
+        return camel_dict({
             'status': 'success',
-            'callback': 'MyAMS.portal.template.addSlotCallback',
-            'options': {
-                'row_id': changes[0],
-                'slot_name': changes[1]
-            }
-        }
+            '@myams.events': [{
+                'type': 'portal:slot:add',
+                'payload': {
+                    'id': 'template-layout',
+                    'row_id': changes[0],
+                    'slot': {
+                        'name': slot_name,
+                        'widths': slot_config.get_width(),
+                        'offsets': slot_config.get_offset(),
+                        'css_class': slot_config.css_class or ''
+                    }
+                }
+            }]
+        })
 
 
 @ajax_form_config(name='slot-properties.html',
@@ -184,7 +202,7 @@ class PortalTemplateSlotPropertiesEditForm(PortalTemplateSlotMixinForm, AdminMod
     label_css_class = 'col-sm-6'
     input_css_class = 'col-sm-2'
 
-    fields = Fields(ISlotConfiguration).omit('visible', 'portlet_ids', 'prefix', 'suffix')
+    fields = Fields(ISlotConfiguration).select('slot_name')
 
     def __init__(self, context, request):
         check_local_template(context)
@@ -196,10 +214,6 @@ class PortalTemplateSlotPropertiesEditForm(PortalTemplateSlotMixinForm, AdminMod
         slot_name = self.widgets.get('slot_name')
         if slot_name is not None:
             slot_name.mode = HIDDEN_MODE
-        for name in ('container_css_class', 'css_class', 'portlets_css_class'):
-            widget = self.widgets.get(name)
-            if widget is not None:
-                widget.input_css_class = 'col-sm-6'
 
 
 @adapter_config(required=(IPortalTemplate, IAdminLayer, PortalTemplateSlotPropertiesEditForm),
@@ -208,8 +222,86 @@ class PortalTemplateSlotPropertiesEditForm(PortalTemplateSlotMixinForm, AdminMod
                 provides=IFormContent)
 def portal_template_slot_properties_edit_form_content(context, request, form):
     """Portal template slot properties edit form content getter"""
-    slot_name = request.params.get('{0}widgets.slot_name'.format(form.prefix))
+    slot_name = request.get_param('{0}widgets.slot_name'.format(form.prefix))
     return form.config.slot_config[slot_name]
+
+
+@adapter_config(name='css-classes',
+                required=(Interface, IAdminLayer, PortalTemplateSlotPropertiesEditForm),
+                provides=IGroup)
+class PortalTemplatePropertiesCSSClasses(Group):
+    """Portal template slot properties CSS classes"""
+    
+    legend = _("CSS classes")
+    fields = Fields(ISlotConfiguration).select('container_css_class', 'css_class', 'portlets_css_class')
+    
+    weight = 10
+    
+    def update_widgets(self, prefix=None):
+        super().update_widgets(prefix)
+        for name in ('container_css_class', 'css_class', 'portlets_css_class'):
+            widget = self.widgets.get(name)
+            if widget is not None:
+                widget.label_css_class = 'col-sm-6'
+                widget.input_css_class = 'col-sm-6'
+
+
+@adapter_config(name='widths',
+                required=(Interface, IAdminLayer, PortalTemplateSlotPropertiesEditForm),
+                provides=IGroup)
+class PortalTemplateSlotPropertiesWidths(FormGroupSwitcher):
+    """Portal template slot properties widths"""
+
+    legend = _("Slot widths and offsets")
+    fields = Fields(ISlotConfiguration).select('xs_width', 'sm_width', 'md_width', 'lg_width', 'xl_width',
+                                               'xs_offset', 'sm_offset', 'md_offset', 'lg_offset', 'xl_offset')
+
+    weight = 20
+
+
+@viewlet_config(name='help',
+                context=Interface, layer=IAdminLayer, view=PortalTemplateSlotPropertiesWidths,
+                manager=IFormHeaderViewletManager, weight=10)
+class PortalTemplateSlotPropertiesWidthsHelpViewlet(AlertMessage):
+    """Portal template slot properties widths help viewlet"""
+
+    _message = _("Slot widths and offsets are defined for each device size.<br />"
+                 "Sum of widths and offsets must not exceed 12 for any device size.")
+    message_renderer = 'markdown'
+
+    css_class = 'py-2 mb-0'
+
+
+@adapter_config(required=(PortalTemplateSlotPropertiesWidths, IAdminLayer),
+                provides=IUIConfiguration)
+class PortalTemplateSlotPropertiesWidthsUIConfiguration(FormGroupSwitcherUIConfiguration):
+    """Portal template slot properties widths UI configuration"""
+
+    def get_widgets_config(self, result, **kwargs):
+        """Get base widgets configuration"""
+        translate = self.request.localizer.translate
+        for device, label in BOOTSTRAP_SIZES.items():
+            content = []
+            for attr in ('width', 'offset'):
+                widget = self.context.widgets.get(f'{device}_{attr}')
+                if widget is not None:
+                    content.append(merge_dict({
+                        'col_size': 2,
+                        'props': {
+                            'input_class_name': 'w-75'
+                        }
+                    }, self.get_widget_config(widget, **kwargs)))
+            result.append({
+                'sub_form_type': 'group',
+                'id': f'{device}_widths',
+                'group': {
+                    'label': translate(label),
+                    'description': translate(_("Enter width and offset for this device size")),
+                    'label_cols': 'col-md-4',
+                    'field_cols': 'col-md-8',
+                    'content': content
+                }
+            })
 
 
 @adapter_config(name='html-codes',
@@ -220,7 +312,8 @@ class PortalTemplateSlotPropertiesHTMLCodes(FormGroupSwitcher):
 
     legend = _("HTML codes")
     fields = Fields(ISlotConfiguration).select('prefix', 'suffix')
-    switcher_mode = 'always'
+    
+    weight = 30
 
     def update_widgets(self, prefix=None, use_form_mode=True):
         super().update_widgets(prefix, use_form_mode)
@@ -249,29 +342,41 @@ class PortalTemplatePropertiesEditFormAJAXRenderer(ContextRequestViewAdapter):
         form = self.view
         slot_name = form.widgets['slot_name'].value
         slot_config = form.config.slot_config[slot_name]
-        return {
+        return camel_dict({
             'status': 'success',
-            'callback': 'MyAMS.portal.template.editSlotCallback',
-            'options': {
-                'slot_name': slot_name,
-                'width': slot_config.get_width(),
-                'css': slot_config.css_class or ''
-            }
-        }
+            '@myams.events': [{
+                'type': 'portal:slot:reload',
+                'payload': {
+                    'id': 'template-layout',
+                    'slot': {
+                        'name': slot_name,
+                        'widths': slot_config.get_width(),
+                        'offsets': slot_config.get_offset(),
+                        'css_class': slot_config.css_class or ''
+                    }
+                }
+            }]
+        })
 
 
+#
+# Slot layout endpoints
+#
+
 @view_config(name='set-template-slot-order.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='set-template-slot-order.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def set_template_slot_order(request):
     """Set template slots order"""
     context = request.context
     check_local_template(context)
     config = IPortalTemplateConfiguration(context)
-    order = json.loads(request.params.get('order'))
+    order = json.loads(request.get_param('order'))
     for key in order.copy().keys():
         order[int(key)] = order.pop(key)
     config.set_slot_order(order)
@@ -281,18 +386,19 @@ def set_template_slot_order(request):
 
 
 @view_config(name='switch-slot-visibility.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='switch-slot-visibility.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def switch_slot_visibility(request):
     """Switch slot visibility"""
     context = request.context
     check_local_template(context)
-    params = request.params
     config = IPortalTemplateConfiguration(context)
-    slot_config = config.get_slot_configuration(params.get('slot_name'))
+    slot_config = config.get_slot_configuration(request.get_param('slot_name'))
     slot_config.visible = not slot_config.visible
     return {
         'status': slot_config.visible
@@ -300,48 +406,72 @@ def switch_slot_visibility(request):
 
 
 @view_config(name='get-slots-width.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='get-slots-width.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def get_template_slots_width(request):
     """Get template slots width"""
     context = request.context
     config = IPortalTemplateConfiguration(context)
-    return config.get_slots_width(request.params.get('device'))
+    return config.get_slots_width(request.get_param('device'))
 
 
 @view_config(name='set-slot-width.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='set-slot-width.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def set_template_slot_width(request):
     """Set template slot width"""
     context = request.context
     check_local_template(context)
-    params = request.params
     config = IPortalTemplateConfiguration(context)
-    config.set_slot_width(params.get('slot_name'),
-                          params.get('device'),
-                          int(params.get('width')))
-    return config.get_slots_width(params.get('device'))
+    config.set_slot_width(request.get_param('slot_name'),
+                          request.get_param('device'),
+                          request.get_param('width', type=int))
+    return config.get_slots_width(request.get_param('device'))
+
+
+@view_config(name='set-slot-offset.json',
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
+@view_config(name='set-slot-offset.json',
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
+def set_template_slot_offset(request):
+    """Set template slot offset"""
+    context = request.context
+    check_local_template(context)
+    config = IPortalTemplateConfiguration(context)
+    config.set_slot_offset(request.get_param('slot_name'),
+                           request.get_param('device'),
+                           request.get_param('offset', type=int))
+    return config.get_slots_offset(request.get_param('device'))
 
 
 @view_config(name='delete-template-slot.json',
-             context=IPortalTemplate, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalTemplate,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 @view_config(name='delete-template-slot.json',
-             context=IPortalPage, request_type=IPyAMSLayer,
-             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json', xhr=True)
+             context=IPortalPage,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION, renderer='json')
 def delete_template_slot(request):
     """Delete template slot"""
     context = request.context
     check_local_template(context)
     config = IPortalTemplateConfiguration(context)
-    config.delete_slot(request.params.get('slot_name'))
+    config.delete_slot(request.get_param('slot_name'))
     return {
         'status': 'success'
     }

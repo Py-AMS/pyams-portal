@@ -16,7 +16,7 @@ Management components for carousel portlet.
 """
 
 from pyramid.view import view_config
-from zope.interface import Interface
+from zope.interface import Interface, implementer
 
 from pyams_form.ajax import ajax_form_config
 from pyams_form.field import Fields
@@ -25,6 +25,7 @@ from pyams_i18n.interfaces import II18n
 from pyams_layer.interfaces import IPyAMSLayer
 from pyams_portal.interfaces import IPortletPreviewer, MANAGE_TEMPLATE_PERMISSION
 from pyams_portal.portlets.carousel import ICarouselImage, ICarouselPortletSettings
+from pyams_portal.portlets.carousel.zmi.interfaces import ICarouselItemsTable, ICarouselItemsView
 from pyams_portal.zmi import PortletPreviewer
 from pyams_portal.zmi.portlet import PortletConfigurationEditForm
 from pyams_skin.interfaces.view import IModalPage
@@ -33,26 +34,26 @@ from pyams_skin.viewlet.actions import ContextAddAction
 from pyams_table.interfaces import IColumn, IValues
 from pyams_template.template import template_config
 from pyams_utils.adapter import ContextRequestViewAdapter, adapter_config, query_adapter
+from pyams_utils.factory import factory_config
 from pyams_utils.traversing import get_parent
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminModalAddForm, AdminModalEditForm
 from pyams_zmi.helper.container import delete_container_element, switch_element_attribute
-from pyams_zmi.helper.event import get_json_table_row_add_callback, \
-    get_json_table_row_refresh_callback
+from pyams_zmi.helper.event import get_json_table_row_add_event, get_json_table_row_refresh_event
 from pyams_zmi.interfaces import IAdminLayer
 from pyams_zmi.interfaces.form import IFormTitle
 from pyams_zmi.interfaces.table import ITableElementEditor
 from pyams_zmi.interfaces.viewlet import IToolbarViewletManager
 from pyams_zmi.table import IconColumn, InnerTableAdminView, NameColumn, ReorderColumn, SortableTable, \
-    TableElementEditor, TrashColumn, VisibilityColumn
+    TableElementEditor, TrashColumn, VisibilityColumn, get_order_param
 from pyams_zmi.utils import get_object_label
-
 
 __docformat__ = 'restructuredtext'
 
 from pyams_portal import _  # pylint: disable=ungrouped-imports
 
 
+@factory_config(ICarouselItemsTable)
 class CarouselItemsTable(SortableTable):
     """Carousel items table"""
 
@@ -61,7 +62,7 @@ class CarouselItemsTable(SortableTable):
     display_if_empty = True
 
 
-@adapter_config(required=(ICarouselPortletSettings, IAdminLayer, CarouselItemsTable),
+@adapter_config(required=(ICarouselPortletSettings, IAdminLayer, ICarouselItemsTable),
                 provides=IValues)
 class CarouselItemsTableValues(ContextRequestViewAdapter):
     """Carousel items table values adapter"""
@@ -73,7 +74,7 @@ class CarouselItemsTableValues(ContextRequestViewAdapter):
 
 
 @adapter_config(name='reorder',
-                required=(ICarouselPortletSettings, IAdminLayer, CarouselItemsTable),
+                required=(ICarouselPortletSettings, IAdminLayer, ICarouselItemsTable),
                 provides=IColumn)
 class CarouselItemsTableReorderColumn(ReorderColumn):
     """Carousel items table reorder column"""
@@ -81,31 +82,36 @@ class CarouselItemsTableReorderColumn(ReorderColumn):
 
 @view_config(name='reorder.json',
              context=ICarouselPortletSettings, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TEMPLATE_PERMISSION)
+             permission=MANAGE_TEMPLATE_PERMISSION,
+             renderer='json')
 def reorder_cards_table(request):
     """Reorder carousel items table"""
-    order = request.params.get('order').split(';')
+    order = get_order_param(request)
     request.context.updateOrder(order)
     return {
-        'status': 'success',
-        'closeForm': False
+        'status': 'success'
     }
 
 
 @adapter_config(name='visible',
-                required=(ICarouselPortletSettings, IAdminLayer, CarouselItemsTable),
+                required=(ICarouselPortletSettings, IAdminLayer, ICarouselItemsTable),
                 provides=IColumn)
 class CarouselItemsTableVisibleColumn(VisibilityColumn):
     """Carousel items table visible column"""
 
+    hint = _("Click icon to show or hide item")
+
 
 @view_config(name='switch-visible-item.json',
-             context=ICarouselPortletSettings, request_type=IPyAMSLayer,
-             renderer='json', xhr=True)
+             context=ICarouselPortletSettings,
+             request_type=IPyAMSLayer, request_method='POST',
+             renderer='json')
 def switch_visible_item(request):
     """Switch visible item"""
-    return switch_element_attribute(request)
+    return switch_element_attribute(request,
+                                    container_factory=ICarouselPortletSettings,
+                                    table_factory=ICarouselItemsTable,
+                                    parent_intf=ICarouselPortletSettings)
 
 
 @adapter_config(name='title',
@@ -137,7 +143,7 @@ class CarouselItemsTableIllustrationColumn(IconColumn):
     """Carousel items table illustration column"""
 
     weight = 90
-    icon_class = 'far fa-image text-muted'
+    icon_class = 'far fa-image'
     hint = _("Illustration")
 
     checker = lambda self, x: bool(x.illustration and x.illustration.data)
@@ -151,22 +157,26 @@ class CarouselItemsTableTrashColumn(TrashColumn):
 
 
 @view_config(name='delete-element.json',
-             context=ICarouselPortletSettings, request_type=IPyAMSLayer,
-             renderer='json', xhr=True,
-             permission=MANAGE_TEMPLATE_PERMISSION)
+             context=ICarouselPortletSettings,
+             request_type=IPyAMSLayer, request_method='POST',
+             permission=MANAGE_TEMPLATE_PERMISSION,
+             renderer='json')
 def delete_item(request):
     """Delete carousel item"""
-    return delete_container_element(request)
+    return delete_container_element(request,
+                                    container_factory=ICarouselPortletSettings,
+                                    table_factory=ICarouselItemsTable,
+                                    parent_intf=ICarouselPortletSettings)
 
 
 @viewlet_config(name='carousel-items-table',
-                context=ICarouselPortletSettings, layer=IAdminLayer,
-                view=PortletConfigurationEditForm,
+                context=ICarouselPortletSettings, layer=IAdminLayer, view=PortletConfigurationEditForm,
                 manager=IContentSuffixViewletManager, weight=10)
+@implementer(ICarouselItemsView)
 class CarouselItemsTableView(InnerTableAdminView):
     """Carousel items table view"""
 
-    table_class = CarouselItemsTable
+    table_class = ICarouselItemsTable
     table_label = _("List of carousel items")
 
 
@@ -182,7 +192,7 @@ class CarouselPortletPreviewer(PortletPreviewer):
 #
 
 @viewlet_config(name='add-image.menu',
-                context=ICarouselPortletSettings, layer=IAdminLayer, view=CarouselItemsTable,
+                context=ICarouselPortletSettings, layer=IAdminLayer, view=ICarouselItemsTable,
                 manager=IToolbarViewletManager, weight=10,
                 permission=MANAGE_TEMPLATE_PERMISSION)
 class CarouselImageAddAction(ContextAddAction):
@@ -220,9 +230,9 @@ class CarouselImageAddFormRenderer(ContextRequestViewAdapter):
             return None
         return {
             'status': 'success',
-            'callbacks': [
-                get_json_table_row_add_callback(self.context, self.request,
-                                                CarouselItemsTable, changes)
+            '@myams.events': [
+                get_json_table_row_add_event(self.context, self.request,
+                                             ICarouselItemsTable, changes)
             ]
         }
 
@@ -268,8 +278,8 @@ class CarouselImageEditFormRenderer(ContextRequestViewAdapter):
         if not changes:
             return None
         return {
-            'callbacks': [
-                get_json_table_row_refresh_callback(self.context.__parent__, self.request,
-                                                    CarouselItemsTable, self.context)
+            '@myams.events': [
+                get_json_table_row_refresh_event(self.context.__parent__, self.request,
+                                                 ICarouselItemsTable, self.context)
             ]
         }

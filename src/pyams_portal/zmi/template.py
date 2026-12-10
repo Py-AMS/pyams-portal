@@ -25,6 +25,7 @@ from pyams_layer.interfaces import IPyAMSLayer
 from pyams_portal.interfaces import IPortalContext, IPortalTemplate, IPortalTemplateContainer, \
     LOCAL_TEMPLATE_NAME, MANAGE_TEMPLATE_PERMISSION
 from pyams_portal.zmi.container import PortalTemplatesContainerTable
+from pyams_portal.zmi.interfaces import IPortalTemplatesContainerView
 from pyams_skin.interfaces.view import IModalPage
 from pyams_skin.viewlet.actions import ContextAddAction
 from pyams_table.interfaces import IColumn
@@ -34,12 +35,13 @@ from pyams_utils.registry import get_utility
 from pyams_utils.traversing import get_parent
 from pyams_viewlet.viewlet import viewlet_config
 from pyams_zmi.form import AdminEditForm, AdminModalAddForm
-from pyams_zmi.helper.event import get_json_table_row_add_callback
+from pyams_zmi.helper.event import get_json_table_row_add_event
 from pyams_zmi.interfaces import IAdminLayer, IObjectLabel, TITLE_SPAN, TITLE_SPAN_BREAK
 from pyams_zmi.interfaces.form import IFormTitle
 from pyams_zmi.interfaces.table import ITableElementEditor
 from pyams_zmi.interfaces.viewlet import IPropertiesMenu, IToolbarViewletManager
 from pyams_zmi.table import ActionColumn, TableElementEditor
+from pyams_zmi.ui.action import get_json_navigation_event
 from pyams_zmi.utils import get_object_label
 from pyams_zmi.zmi.viewlet.menu import NavigationMenuItem
 
@@ -54,8 +56,9 @@ class IPortalTemplateAddForm(IAddForm):
 
 @viewlet_config(name='add-portal-template.menu',
                 context=IPortalTemplateContainer, layer=IAdminLayer,
-                view=PortalTemplatesContainerTable, manager=IToolbarViewletManager,
-                permission=MANAGE_TEMPLATE_PERMISSION, weight=10)
+                view=IPortalTemplatesContainerView,
+                manager=IToolbarViewletManager, weight=10,
+                permission=MANAGE_TEMPLATE_PERMISSION)
 class PortalTemplateAddAction(ContextAddAction):
     """Portal template add action"""
 
@@ -173,9 +176,9 @@ class PortalTemplateAddFormRenderer(ContextRequestViewAdapter):
         if not changes:
             return None
         return {
-            'callbacks': [
-                get_json_table_row_add_callback(self.context, self.request,
-                                                PortalTemplatesContainerTable, changes)
+            '@myams.events': [
+                get_json_table_row_add_event(self.context, self.request,
+                                             PortalTemplatesContainerTable, changes)
             ]
         }
 
@@ -214,6 +217,9 @@ class PortalTemplatePropertiesEditFormRenderer(ContextRequestViewAdapter):
         if not changes:
             return None
         return {
-            'status': 'redirect',
-            'message': self.request.localizer.translate(self.view.success_message)
+            'status': 'success',
+            '@myams.message': self.request.localizer.translate(self.view.success_message),
+            '@myams.events': [
+                get_json_navigation_event('content')
+            ]
         }

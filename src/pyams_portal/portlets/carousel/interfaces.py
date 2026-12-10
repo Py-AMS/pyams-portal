@@ -33,7 +33,7 @@ class ICarouselItem(IContained):
     """Carousel item interface"""
 
     visible = Bool(title=_("Visible item?"),
-                   required=True,
+                   required=False,
                    default=True)
 
 
@@ -50,7 +50,7 @@ class ICarouselImage(ICarouselItem):
 
     illustration = ImageField(title=_("Illustration"),
                               description=_("Carousel image illustration"),
-                              required=False)
+                              required=True)
 
     interval = Int(title=_("Image interval"),
                    description=_("Image slide duration, in seconds"),

@@ -1,11 +1,74 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
 
-!/.installed.cfg
-!/eggs/
-!/bin/
-!/parts/
-!/develop-eggs/
-!/src/pyams_portal/**/__pycache__/
-!/src/pyams_portal.egg-info/
-/.coverage
-/coverage.xml
-/.scannerwork/
+# Testing
+/.gitlab-ci-local/
+coverage/
+
+# Production
+build/
+dist/
+src/pyams_portal.egg-info/
+src/pyams_portal/zmi/resources/dev/
+src/pyams_portal/zmi/resources/prod/
+
+# Misc
+.DS_Store
+*.pem
+
+# Debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Local env files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Logs
+logs/
+*.log
+
+# Archive files
+*.zip
+*.tar
+*.tar.gz
+
+# Python
+__pycache__/
+*.pyc
+.coverage
+coverage.xml
+
+# Buildout
+.installed.cfg
+bin/
+develop-eggs/
+eggs/
+parts/
+
+# CI caches
+.npm/
+.buildout-cache/
+.sonar/
+
+# OS
+Thumbs.db

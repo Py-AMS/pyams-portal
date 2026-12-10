@@ -21,6 +21,20 @@ __docformat__ = 'restructuredtext'
 from zope.interface import Attribute, Interface
 
 from pyams_form.interfaces.form import IEditForm, IForm
+from pyams_form.interfaces.widget import ISelectWidget
+from pyams_table.interfaces import ITable
+
+
+class IPortalTemplatesContainerTable(ITable):
+    """Portal templates container table marker interface"""
+
+
+class IPortalTemplatesContainerView(Interface):
+    """Portal templates container view marker interface"""
+
+
+class IPortalTemplatePortletEditForm(Interface):
+    """Portal template portlet edit form marker interface"""
 
 
 class IPortletConfigurationEditor(Interface):
@@ -49,3 +63,7 @@ class IPortalContextPresentationForm(IForm):
 
 class IPortletRendererSettingsEditForm(IEditForm):
     """Portlet renderer settings edit form marker interface"""
+
+
+class IRendererSelectWidget(ISelectWidget):
+    """Renderer select widget marker interface"""

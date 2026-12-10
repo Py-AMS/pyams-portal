@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE 1.0\n"
-"POT-Creation-Date: 2024-07-23 16:11+0200\n"
+"POT-Creation-Date: 2026-11-05 09:31+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -15,58 +15,50 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Lingua 4.14\n"
 
-#: src/pyams_portal/include.py:43
-msgid "Manage presentation templates"
-msgstr "Gérer les modèles de présentation"
-
-#: src/pyams_portal/include.py:55
-msgid "Designer (role)"
-msgstr "Designer (rôle)"
-
-#: src/pyams_portal/interfaces.py:85
+#: src/pyams_portal/interfaces.py:89
 msgid "Portlet"
 msgstr "Composant"
 
-#: src/pyams_portal/interfaces.py:88 src/pyams_portal/interfaces.py:290
+#: src/pyams_portal/interfaces.py:92 src/pyams_portal/interfaces.py:294
 msgid "Slot name"
 msgstr "Nom du bloc"
 
-#: src/pyams_portal/interfaces.py:89
+#: src/pyams_portal/interfaces.py:93
 msgid "Slot name to which this configuration applies"
 msgstr "Nom du bloc à l'intérieur duquel le composant sera ajouté"
 
-#: src/pyams_portal/interfaces.py:102
+#: src/pyams_portal/interfaces.py:106
 msgid "Portlet renderer"
 msgstr "Mode de rendu"
 
-#: src/pyams_portal/interfaces.py:103
+#: src/pyams_portal/interfaces.py:107
 msgid "Name of renderer used to render this portlet"
 msgstr "Nom du mode de rendu utilisé pour restituer le contenu de ce composant"
 
-#: src/pyams_portal/interfaces.py:111
+#: src/pyams_portal/interfaces.py:115
 msgid "Devices visibility"
 msgstr "Périphériques d'affichage"
 
-#: src/pyams_portal/interfaces.py:112
+#: src/pyams_portal/interfaces.py:116
 msgid "You can specify devices on which this portlet will be displayed or not"
 msgstr ""
 "Utilisez cette option pour limiter l'affichage du composant à certains types "
 "de périphériques"
 
-#: src/pyams_portal/interfaces.py:120
+#: src/pyams_portal/interfaces.py:124
 msgid "Custom CSS class"
 msgstr "Classe CSS"
 
-#: src/pyams_portal/interfaces.py:121
+#: src/pyams_portal/interfaces.py:125
 msgid "This CSS class will be added to base portlet CSS classes"
 msgstr ""
 "Cette classe CSS sera appliquée comme classe supplémentaire sur ce composant"
 
-#: src/pyams_portal/interfaces.py:151
+#: src/pyams_portal/interfaces.py:155
 msgid "Inherit parent configuration?"
 msgstr "Hériter de la configuration du parent"
 
-#: src/pyams_portal/interfaces.py:152 src/pyams_portal/interfaces.py:158
+#: src/pyams_portal/interfaces.py:156 src/pyams_portal/interfaces.py:162
 msgid ""
 "This option is only available if context's parent is using the same "
 "template..."
@@ -74,61 +66,61 @@ msgstr ""
 "Cette option n'est applicable que si le niveau parent utilise le même modèle "
 "de présentation..."
 
-#: src/pyams_portal/interfaces.py:157
+#: src/pyams_portal/interfaces.py:161
 msgid "Override parent configuration?"
 msgstr "Redéfinir les propriétés du composant"
 
-#: src/pyams_portal/interfaces.py:233
+#: src/pyams_portal/interfaces.py:237
 msgid "Portlet renderer thumbnail"
 msgstr "Vignette du mode de rendu"
 
-#: src/pyams_portal/interfaces.py:234
+#: src/pyams_portal/interfaces.py:238
 msgid "This image will be displayed into portlet renderer selection list"
 msgstr "Cette image sera affichée dans la liste de sélection des portlets"
 
-#: src/pyams_portal/interfaces.py:242
+#: src/pyams_portal/interfaces.py:246
 msgid "Renderers thumbnails selection"
 msgstr "Sélection des vignettes"
 
-#: src/pyams_portal/interfaces.py:243
+#: src/pyams_portal/interfaces.py:247
 msgid "This property contains thumbnails of all available portlets renderers"
 msgstr "Vous pouvez associer une vignette à chaque mode de rendu"
 
-#: src/pyams_portal/interfaces.py:245
+#: src/pyams_portal/interfaces.py:249
 msgid "Renderer name"
 msgstr "Nom du mode de rendu"
 
-#: src/pyams_portal/interfaces.py:291
+#: src/pyams_portal/interfaces.py:295
 msgid "This name must be unique in a given template"
 msgstr "Ce nom doit un être unique au sein d'un modèle de présentation"
 
-#: src/pyams_portal/interfaces.py:294
+#: src/pyams_portal/interfaces.py:298
 msgid "Row ID"
 msgstr "ID de la ligne"
 
-#: src/pyams_portal/interfaces.py:308
+#: src/pyams_portal/interfaces.py:312
 msgid "Visible slot?"
 msgstr "Bloc visible ?"
 
-#: src/pyams_portal/interfaces.py:309
+#: src/pyams_portal/interfaces.py:313
 msgid "Select 'no' to hide this slot..."
 msgstr "Sélectionner 'non' pour cacher ce bloc..."
 
-#: src/pyams_portal/interfaces.py:313
+#: src/pyams_portal/interfaces.py:317
 msgid "Container CSS class"
 msgstr "Classe CSS du conteneur"
 
-#: src/pyams_portal/interfaces.py:314
+#: src/pyams_portal/interfaces.py:318
 msgid "CSS class applied to this slot container"
 msgstr ""
 "Classe CSS spécifique appliquée au conteneur de ce bloc ; dans le cas où "
 "aucune classe CSS n'est indiquée, ce conteneur n'est pas créé"
 
-#: src/pyams_portal/interfaces.py:317
-msgid "Extra small device width"
+#: src/pyams_portal/interfaces.py:321
+msgid "Extra small devices width"
 msgstr "Largeur sur très petits périphériques"
 
-#: src/pyams_portal/interfaces.py:318
+#: src/pyams_portal/interfaces.py:322
 msgid ""
 "Slot width, in columns count, on extra small devices (&lt; 576 pixels); set "
 "to 0 to hide the slot"
@@ -137,11 +129,24 @@ msgstr ""
 "(&lt; 576 pixels) ; indiquez une valeur de 0 pour ne pas afficher ce bloc "
 "sur ce type de périphérique..."
 
-#: src/pyams_portal/interfaces.py:324
-msgid "Small device width"
+#: src/pyams_portal/interfaces.py:329
+msgid "Extra small devices offset"
+msgstr "Décalage sur très petits périphériques"
+
+#: src/pyams_portal/interfaces.py:330
+msgid ""
+"Slot offset, in columns count, on extra small devices (&lt; 576 pixels); set "
+"to 0 to disable offset"
+msgstr ""
+"Décalage du bloc, en nombre de colonnes, sur les très petits périphériques "
+"(&lt; 576 pixels) ; la somme de la largeur et du décalage ne doit pas "
+"dépasser 12"
+
+#: src/pyams_portal/interfaces.py:337
+msgid "Small devices width"
 msgstr "Largeur sur petits périphériques"
 
-#: src/pyams_portal/interfaces.py:325
+#: src/pyams_portal/interfaces.py:338
 msgid ""
 "Slot width, in columns count, on small devices (&gt;= 576 pixels); set to 0 "
 "to hide the slot"
@@ -150,11 +155,23 @@ msgstr ""
 "576 pixels) ; indiquez une valeur de 0 pour ne pas afficher ce bloc sur ce "
 "type de périphérique..."
 
-#: src/pyams_portal/interfaces.py:331
+#: src/pyams_portal/interfaces.py:345
+msgid "Small devices offset"
+msgstr "Décalage sur petits périphériques"
+
+#: src/pyams_portal/interfaces.py:346
+msgid ""
+"Slot offset, in columns count, on small devices (&gt;= 576 pixels); set to 0 "
+"to disable offset"
+msgstr ""
+"Décalage du bloc, en nombre de colonnes, sur les petits périphériques (&gt;= "
+"576 pixels) ; la somme de la largeur et du décalage ne doit pas dépasser 12"
+
+#: src/pyams_portal/interfaces.py:353
 msgid "Medium devices width"
 msgstr "Largeur sur périphériques moyens"
 
-#: src/pyams_portal/interfaces.py:332
+#: src/pyams_portal/interfaces.py:354
 msgid ""
 "Slot width, in columns count, on medium desktop devices (&gt;= 768 pixels); "
 "set to 0 to hide the slot"
@@ -163,11 +180,23 @@ msgstr ""
 "768 pixels) ; indiquez une valeur de 0 pour ne pas afficher ce bloc sur ce "
 "type de périphérique..."
 
-#: src/pyams_portal/interfaces.py:338
+#: src/pyams_portal/interfaces.py:361
+msgid "Medium devices offset"
+msgstr "Décalage sur périphériques moyens"
+
+#: src/pyams_portal/interfaces.py:362
+msgid ""
+"Slot offset, in columns count, on medium desktop devices (&gt;= 768 pixels); "
+"set to 0 to disable offset"
+msgstr ""
+"Décalage du bloc, en nombre de colonnes, sur les périphériques moyens (&gt;= "
+"768 pixels) ; la somme de la largeur et du décalage ne doit pas dépasser 12"
+
+#: src/pyams_portal/interfaces.py:369
 msgid "Large devices width"
 msgstr "Largeur sur grands périphériques"
 
-#: src/pyams_portal/interfaces.py:339
+#: src/pyams_portal/interfaces.py:370
 msgid ""
 "Slot width, in columns count, on large desktop devices (&gt;= 992 pixels); "
 "set to 0 to hide the slot"
@@ -176,11 +205,23 @@ msgstr ""
 "992 pixels) ; indiquez une valeur de 0 pour ne pas afficher ce bloc sur ce "
 "type de périphérique..."
 
-#: src/pyams_portal/interfaces.py:345
+#: src/pyams_portal/interfaces.py:377
+msgid "Large devices offset"
+msgstr "Décalage sur grands périphériques"
+
+#: src/pyams_portal/interfaces.py:378
+msgid ""
+"Slot offset, in columns count, on large desktop devices (&gt;= 992 pixels); "
+"set to 0 to disable offset"
+msgstr ""
+"Décalage du bloc, en nombre de colonnes, sur les grands périphériques (&gt;= "
+"992 pixels) ; la somme de la largeur et du décalage ne doit pas dépasser 12"
+
+#: src/pyams_portal/interfaces.py:385
 msgid "Extra-large devices width"
 msgstr "Largeur sur très grands périphériques"
 
-#: src/pyams_portal/interfaces.py:346
+#: src/pyams_portal/interfaces.py:386
 msgid ""
 "Slot width, in columns count, on extra large desktop devices (&gt;= 1200 "
 "pixels); set to 0 to hide the slot"
@@ -189,68 +230,91 @@ msgstr ""
 "(&gt;= 1200 pixels) ; indiquez une valeur de 0 pour ne pas afficher ce bloc "
 "sur ce type de périphérique..."
 
-#: src/pyams_portal/interfaces.py:352 src/pyams_portal/interfaces.py:489
-#: src/pyams_portal/zmi/templates/presentation-template.pt:46
-#: src/pyams_portal/portlets/cards/interfaces.py:76
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:30
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:49
-#: src/pyams_portal/portlets/carousel/skin/interfaces.py:34
-msgid "CSS class"
-msgstr "Classe CSS"
+#: src/pyams_portal/interfaces.py:393
+msgid "Extra-large devices offset"
+msgstr "Décalage sur très grands périphériques"
 
-#: src/pyams_portal/interfaces.py:353
+#: src/pyams_portal/interfaces.py:394
+msgid ""
+"Slot offset, in columns count, on extra large desktop devices (&gt;= 1200 "
+"pixels); set to 0 to disable offset"
+msgstr ""
+"Décalage du bloc, en nombre de colonnes, sur les très grands périphériques "
+"(&gt;= 1200 pixels) ; la somme de la largeur et du décalage ne doit pas "
+"dépasser 12"
+
+#: src/pyams_portal/interfaces.py:408
+msgid "Sum of width and offset can't exceed 12 for any device!"
+msgstr ""
+"La somme de la largeur et du décalage ne doit pas être supérieure à 12 pour "
+"chaque type de périphérique !"
+
+#: src/pyams_portal/interfaces.py:410
+msgid "Slot CSS class"
+msgstr "Classe CSS du bloc"
+
+#: src/pyams_portal/interfaces.py:411
 msgid "CSS class applied to this slot"
 msgstr "Classe CSS spécifique appliquée à ce bloc"
 
-#: src/pyams_portal/interfaces.py:356
+#: src/pyams_portal/interfaces.py:414
 msgid "Portlets CSS class"
 msgstr "Classe CSS du conteneur des composants"
 
-#: src/pyams_portal/interfaces.py:357
+#: src/pyams_portal/interfaces.py:415
 msgid "CSS class applied to the inner portlets container"
 msgstr ""
 "Classe CSS spécifique appliquée au conteneur intermédiaire des composants"
 
-#: src/pyams_portal/interfaces.py:360
+#: src/pyams_portal/interfaces.py:418
 msgid "HTML prefix"
 msgstr "Préfixe HTML"
 
-#: src/pyams_portal/interfaces.py:361
+#: src/pyams_portal/interfaces.py:419
 msgid "This HTML code with be included, as is, before the first portlet"
 msgstr ""
 "Ce code HTML sera intégré dans la page, en l'état, juste avant le premier "
 "composant"
 
-#: src/pyams_portal/interfaces.py:365
+#: src/pyams_portal/interfaces.py:423
 msgid "HTML suffix"
 msgstr "Suffixe HTML"
 
-#: src/pyams_portal/interfaces.py:366
+#: src/pyams_portal/interfaces.py:424
 msgid "This HTML code will be included, as is, after the last portlet"
 msgstr ""
 "Ce code HTML sera intégré dans la page, en l'état, juste après le dernier "
 "composant"
 
-#: src/pyams_portal/interfaces.py:485
+#: src/pyams_portal/interfaces.py:555
 msgid "Template name"
 msgstr "Nom du modèle"
 
-#: src/pyams_portal/interfaces.py:486
+#: src/pyams_portal/interfaces.py:556
 msgid "Explicit name given to portal template"
 msgstr "Nom explicite du modèle de présentation"
 
-#: src/pyams_portal/interfaces.py:490
+#: src/pyams_portal/interfaces.py:559 src/pyams_portal/zmi/presentation.py:327
+#: src/pyams_portal/zmi/templates/presentation-template.pt:46
+#: src/pyams_portal/portlets/carousel/skin/interfaces.py:34
+#: src/pyams_portal/portlets/cards/interfaces.py:76
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:30
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:49
+msgid "CSS class"
+msgstr "Classe CSS"
+
+#: src/pyams_portal/interfaces.py:560 src/pyams_portal/zmi/presentation.py:333
 #: src/pyams_portal/zmi/templates/presentation-template.pt:48
 msgid "This CSS class will be used as main template container CSS class"
 msgstr ""
 "Cette classe CSS sera appliquée comme classe principale du conteneur du "
 "modèle de présentation, lors du rendu en front-office"
 
-#: src/pyams_portal/interfaces.py:500
+#: src/pyams_portal/interfaces.py:570
 msgid "Access menu from home"
 msgstr "Ajouter un accès depuis l'accueil"
 
-#: src/pyams_portal/interfaces.py:501
+#: src/pyams_portal/interfaces.py:571
 msgid ""
 "If 'yes', a menu will be displayed to get access to portal templates "
 "container from site admin home page"
@@ -258,19 +322,19 @@ msgstr ""
 "Si 'oui', un menu d'accès au gestionnaire de modèles de présentation sera "
 "ajouté depuis la page d'accueil de l'interface d'administration du site"
 
-#: src/pyams_portal/interfaces.py:518
+#: src/pyams_portal/interfaces.py:588
 msgid "Designers"
 msgstr "Designers"
 
-#: src/pyams_portal/interfaces.py:519
+#: src/pyams_portal/interfaces.py:589
 msgid "List of designers allowed to manage presentation templates"
 msgstr "Liste des mandataires hbailités à gérer les modèles de présentation"
 
-#: src/pyams_portal/interfaces.py:528
+#: src/pyams_portal/interfaces.py:598
 msgid "Toolbar portlets"
 msgstr "Composants de la barre d'outils"
 
-#: src/pyams_portal/interfaces.py:529
+#: src/pyams_portal/interfaces.py:599
 msgid ""
 "These portlets will be directly available in templates configuration page "
 "toolbar"
@@ -278,88 +342,126 @@ msgstr ""
 "Les composants sélectionnés seront accessibles directement dans la barre "
 "d'outils du module de mise en page des modèles de présentation"
 
-#: src/pyams_portal/interfaces.py:563
+#: src/pyams_portal/interfaces.py:633
 msgid "Inherit parent template?"
 msgstr "Hériter du modèle du parent ?"
 
-#: src/pyams_portal/interfaces.py:564
+#: src/pyams_portal/interfaces.py:634
 msgid "Should we reuse parent template?"
 msgstr "Si 'oui', le même modèle que le niveau parent sera utilisé"
 
-#: src/pyams_portal/interfaces.py:568
+#: src/pyams_portal/interfaces.py:638
 msgid "Override parent template?"
 msgstr "Redéfinir le modèle de présentation"
 
-#: src/pyams_portal/interfaces.py:569
+#: src/pyams_portal/interfaces.py:639
 msgid "Should we override parent template?"
 msgstr "Si 'oui', le modèle du niveau parent ne sera pas utilisé"
 
-#: src/pyams_portal/interfaces.py:573
+#: src/pyams_portal/interfaces.py:643
 msgid "Use local template?"
 msgstr "Utiliser un modèle spécifique"
 
-#: src/pyams_portal/interfaces.py:574
+#: src/pyams_portal/interfaces.py:644
 msgid ""
 "If 'yes', you can define a custom local template instead of a shared template"
 msgstr ""
 "Si 'oui', vous pouvez choisir d'utiliser un modèle de présentation propre à "
 "ce contexte plutôt qu'un modèle de présentation partagé"
 
-#: src/pyams_portal/interfaces.py:579 src/pyams_portal/zmi/layout.py:308
-#: src/pyams_portal/zmi/portlet.py:91 src/pyams_portal/zmi/slot.py:64
-#: src/pyams_portal/zmi/slot.py:121
+#: src/pyams_portal/interfaces.py:649 src/pyams_portal/zmi/slot.py:71
+#: src/pyams_portal/zmi/slot.py:128 src/pyams_portal/zmi/layout.py:423
+#: src/pyams_portal/zmi/portlet.py:95
 msgid "Local template"
 msgstr "Modèle de présentation spécifique"
 
-#: src/pyams_portal/interfaces.py:584
+#: src/pyams_portal/interfaces.py:654
 msgid "Use shared template?"
 msgstr "Utiliser un modèle partagé"
 
-#: src/pyams_portal/interfaces.py:585
+#: src/pyams_portal/interfaces.py:655
 msgid "If 'yes', you can select a shared template"
 msgstr ""
 "Si 'oui', vous pouvez sélectionner un modèle de présentation partagé pour "
 "prendre en charge la présentation de ce contexte"
 
-#: src/pyams_portal/interfaces.py:589
+#: src/pyams_portal/interfaces.py:659
 msgid "Page template"
 msgstr "Modèle de présentation"
 
-#: src/pyams_portal/interfaces.py:590
+#: src/pyams_portal/interfaces.py:660
 msgid "Template used for this page"
 msgstr "Modèle de présentation utilisé pour ce contexte"
 
-#: src/pyams_portal/template.py:132 src/pyams_portal/zmi/portlet.py:85
-#: src/pyams_portal/zmi/slot.py:61 src/pyams_portal/zmi/slot.py:118
+#: src/pyams_portal/template.py:133 src/pyams_portal/zmi/slot.py:68
+#: src/pyams_portal/zmi/slot.py:125 src/pyams_portal/zmi/portlet.py:89
 #, python-format
 msgid "Portal template: {}"
 msgstr "Modèle de présentation : {}"
 
-#: src/pyams_portal/zmi/presentation.py:65
+#: src/pyams_portal/include.py:43
+msgid "Manage presentation templates"
+msgstr "Gérer les modèles de présentation"
+
+#: src/pyams_portal/include.py:55
+msgid "Designer (role)"
+msgstr "Designer (rôle)"
+
+#: src/pyams_portal/zmi/container.py:74 src/pyams_portal/zmi/container.py:95
+#: src/pyams_portal/zmi/container.py:102 src/pyams_portal/zmi/container.py:110
+#: src/pyams_portal/zmi/container.py:181
+msgid "Portal templates"
+msgstr "Modèles de présentation"
+
+#: src/pyams_portal/zmi/container.py:135
+msgid "Templates list"
+msgstr "Liste des modèles"
+
+#: src/pyams_portal/zmi/container.py:183
+msgid "List of portal templates"
+msgstr "Liste des modèles de présentation"
+
+#: src/pyams_portal/zmi/container.py:217
+msgid "Configuration"
+msgstr "Configuration"
+
+#: src/pyams_portal/zmi/container.py:228
+msgid "Portlets configuration"
+msgstr "Configuration des composants"
+
+#: src/pyams_portal/zmi/container.py:229
+msgid "Template selected portlets"
+msgstr "Composants proposés"
+
+#: src/pyams_portal/zmi/container.py:241
+msgid "Management interface"
+msgstr "Interface d'administration"
+
+#: src/pyams_portal/zmi/presentation.py:69
 msgid "Presentation"
 msgstr "Présentation"
 
-#: src/pyams_portal/zmi/presentation.py:76
+#: src/pyams_portal/zmi/presentation.py:80
 msgid "Page template configuration"
 msgstr "Choix du modèle de présentation"
 
-#: src/pyams_portal/zmi/presentation.py:135
+#: src/pyams_portal/zmi/presentation.py:139
 msgid "Header presentation"
 msgstr "En-tête de page"
 
-#: src/pyams_portal/zmi/presentation.py:146
+#: src/pyams_portal/zmi/presentation.py:150
 msgid "Page header template configuration"
 msgstr "Modèle de présentation de l'en-tête de page"
 
-#: src/pyams_portal/zmi/presentation.py:163
+#: src/pyams_portal/zmi/presentation.py:167
 msgid "Footer presentation"
 msgstr "Pied de page"
 
-#: src/pyams_portal/zmi/presentation.py:174
+#: src/pyams_portal/zmi/presentation.py:178
 msgid "Page footer template configuration"
 msgstr "Modèle de présentation du pied de page"
 
-#: src/pyams_portal/zmi/presentation.py:196
+#: src/pyams_portal/zmi/presentation.py:199
 msgid ""
 "You must choose between using a shared template or a local template if you "
 "don't inherit from parent template!"
@@ -367,22 +469,32 @@ msgstr ""
 "Vous devez choisir un modèle partagé ou un modèle spécifique si vous "
 "n'héritez pas du modèle de présentation du parent !"
 
-#: src/pyams_portal/zmi/presentation.py:202
+#: src/pyams_portal/zmi/presentation.py:205
 msgid "You must select a template when setting shared template mode!"
 msgstr ""
 "Vous devez choisir un modèle lorsque vous souhaitez utiliser un modèle "
 "partagé !"
 
-#: src/pyams_portal/zmi/presentation.py:252
+#: src/pyams_portal/zmi/presentation.py:255
 msgid "No selected template"
 msgstr "Pas de modèle sélectionné"
 
-#: src/pyams_portal/zmi/presentation.py:253
-#: src/pyams_portal/zmi/presentation.py:254
+#: src/pyams_portal/zmi/presentation.py:256
+#: src/pyams_portal/zmi/presentation.py:257
 msgid "Please select template..."
 msgstr "Veuillez choisir un modèle de présentation..."
 
-#: src/pyams_portal/zmi/presentation.py:275
+#: src/pyams_portal/zmi/presentation.py:289
+#: src/pyams_portal/zmi/templates/presentation-template.pt:28
+msgid "Use shared template"
+msgstr "Utiliser un modèle de présentation partagé"
+
+#: src/pyams_portal/zmi/presentation.py:319
+#: src/pyams_portal/zmi/templates/presentation-template.pt:40
+msgid "Use local template"
+msgstr "Utiliser un modèle de présentation spécifique"
+
+#: src/pyams_portal/zmi/presentation.py:358
 msgid ""
 "If you select a shared template or choose to inherit from parent "
 "configuration, you can adjust settings of each portlet but can't change page "
@@ -398,41 +510,156 @@ msgstr ""
 "aurez toute liberté pour paramétrer ce modèle, mais il ne sera réutilisable "
 "que dans les sous-niveaux qui choisiront d'en hériter."
 
-#: src/pyams_portal/zmi/presentation.py:293 src/pyams_portal/zmi/layout.py:82
+#: src/pyams_portal/zmi/presentation.py:376 src/pyams_portal/zmi/layout.py:91
 msgid "Page layout"
 msgstr "Mise en page"
 
-#: src/pyams_portal/zmi/presentation.py:328
+#: src/pyams_portal/zmi/presentation.py:411
 msgid "Header layout"
 msgstr "Mise en page"
 
-#: src/pyams_portal/zmi/presentation.py:350
+#: src/pyams_portal/zmi/presentation.py:433
 msgid "Footer layout"
 msgstr "Mise en page"
 
-#: src/pyams_portal/zmi/layout.py:71
+#: src/pyams_portal/zmi/__init__.py:138
+msgid "Renderer:"
+msgstr "Mode de rendu :"
+
+#: src/pyams_portal/zmi/__init__.py:140
+msgid "!! MISSING RENDERER !!"
+msgstr "!! INCONNU !!"
+
+#: src/pyams_portal/zmi/__init__.py:175
+#, python-format
+msgid "(missing value: {})"
+msgstr "{{ composant introuvable }}"
+
+#: src/pyams_portal/zmi/slot.py:87
+msgid "New slot"
+msgstr "Nouveau bloc"
+
+#: src/pyams_portal/zmi/slot.py:88
+msgid "New slot properties"
+msgstr "Propriétés du nouveau bloc"
+
+#: src/pyams_portal/zmi/slot.py:138
+msgid "Specified name is already used!"
+msgstr "Le nom indiqué est déjà utilisé !"
+
+#: src/pyams_portal/zmi/slot.py:144
+msgid "Row ID must be an integer value!"
+msgstr "Le numéro de ligne doit être un nombre entier !"
+
+#: src/pyams_portal/zmi/slot.py:148
+#, python-format
+msgid "Row ID must be between 1 and {0}!"
+msgstr "Le numéro de ligne doit être compris entre 1 et {} !"
+
+#: src/pyams_portal/zmi/slot.py:198
+#, python-format
+msgid "Slot: {}"
+msgstr "Bloc : {}"
+
+#: src/pyams_portal/zmi/slot.py:200
+msgid "Slot properties"
+msgstr "Propriétés du bloc"
+
+#: src/pyams_portal/zmi/slot.py:235
+msgid "CSS classes"
+msgstr "Classes CSS"
+
+#: src/pyams_portal/zmi/slot.py:255
+msgid "Slot widths and offsets"
+msgstr "Largeur et décalage du bloc"
+
+#: src/pyams_portal/zmi/slot.py:268
+msgid ""
+"Slot widths and offsets are defined for each device size.<br />Sum of widths "
+"and offsets must not exceed 12 for any device size."
+msgstr ""
+"La largeur et le décalage du bloc sont définis pour chaque type de "
+"périphérique.<br />La somme des largeurs et des décalages ne doit pas "
+"dépasser 12 pour chaque type de périphérique."
+
+#: src/pyams_portal/zmi/slot.py:299
+msgid "Enter width and offset for this device size"
+msgstr ""
+"Indiquez la largeur et le décalage du bloc pour ce type de périphérique"
+
+#: src/pyams_portal/zmi/slot.py:313
+msgid "HTML codes"
+msgstr "Codes HTML"
+
+#: src/pyams_portal/zmi/template.py:66
+msgid "Add template"
+msgstr "Ajouter un modèle de présentation"
+
+#: src/pyams_portal/zmi/template.py:77
+msgid "New template"
+msgstr "Nouveau modèle de présentation"
+
+#: src/pyams_portal/zmi/template.py:78
+msgid "New template properties"
+msgstr "Propriétés du nouveau modèle"
+
+#: src/pyams_portal/zmi/template.py:112
+#, python-format
+msgid "{} --- Local template"
+msgstr "{} --- Modèle de présentation spécifique"
+
+#: src/pyams_portal/zmi/template.py:113
+#, python-format
+msgid "Template: {}"
+msgstr "Modèle de présentation : {}"
+
+#: src/pyams_portal/zmi/template.py:131
+msgid "Clone template"
+msgstr "Dupliquer ce modèle"
+
+#: src/pyams_portal/zmi/template.py:147
+msgid "Template clone"
+msgstr "Duplication du modèle"
+
+#: src/pyams_portal/zmi/template.py:148
+msgid "New template clone properties"
+msgstr "Propriétés du nouveau modèle"
+
+#: src/pyams_portal/zmi/template.py:194
+msgid "Properties"
+msgstr "Propriétés"
+
+#: src/pyams_portal/zmi/template.py:204
+msgid "Template configuration"
+msgstr "Propriétés du modèle de présentation"
+
+#: src/pyams_portal/zmi/template.py:205
+msgid "Template properties"
+msgstr "Propriétés du modèle"
+
+#: src/pyams_portal/zmi/layout.py:80
 msgid "Portal template"
 msgstr "Modèle de présentation"
 
-#: src/pyams_portal/zmi/layout.py:117
+#: src/pyams_portal/zmi/layout.py:126
 msgid "Local template configuration"
 msgstr "Mise en page d'un modèle de présentation spécifique"
 
-#: src/pyams_portal/zmi/layout.py:119
+#: src/pyams_portal/zmi/layout.py:128
 msgid "Inherited local template configuration"
 msgstr "Mise en page du modèle de présentation (hérité du parent)"
 
-#: src/pyams_portal/zmi/layout.py:120
+#: src/pyams_portal/zmi/layout.py:129
 #, python-format
 msgid "« {} » shared template configuration"
 msgstr "Mise en page du modèle de présentation « {} »"
 
-#: src/pyams_portal/zmi/layout.py:121
+#: src/pyams_portal/zmi/layout.py:130
 #, python-format
 msgid "« {} » template configuration"
 msgstr "Mise en page du modèle de présentation"
 
-#: src/pyams_portal/zmi/layout.py:171
+#: src/pyams_portal/zmi/layout.py:180
 #, python-format
 msgid ""
 "Add component: {0}<br />Drag and drop button to page template to position "
@@ -442,32 +669,32 @@ msgstr ""
 "bouton dans le modèle de présentation pour positionner ce nouveau composant "
 "au sein d'un bloc."
 
-#: src/pyams_portal/zmi/layout.py:180
+#: src/pyams_portal/zmi/layout.py:189
 msgid "{{ missing portlet }}"
 msgstr "{{ composant introuvable }}"
 
-#: src/pyams_portal/zmi/layout.py:281 src/pyams_portal/zmi/layout.py:296
+#: src/pyams_portal/zmi/layout.py:396 src/pyams_portal/zmi/layout.py:411
 msgid "Share template"
 msgstr "Partager le modèle"
 
-#: src/pyams_portal/zmi/layout.py:299
+#: src/pyams_portal/zmi/layout.py:414
 #: src/pyams_portal/portlets/html/skin/templates/html-alert.pt:11
 msgid "Close"
 msgstr "Fermer"
 
-#: src/pyams_portal/zmi/layout.py:309
+#: src/pyams_portal/zmi/layout.py:424
 msgid "Share local template"
 msgstr "Partager le modèle de présentation"
 
-#: src/pyams_portal/zmi/layout.py:355
+#: src/pyams_portal/zmi/layout.py:470
 msgid "Share local header template"
 msgstr "Partager le modèle de présentation de l'en-tête de page"
 
-#: src/pyams_portal/zmi/layout.py:366
+#: src/pyams_portal/zmi/layout.py:481
 msgid "Share local footer template"
 msgstr "Partager le modèle de présentation du pied de page"
 
-#: src/pyams_portal/zmi/layout.py:398
+#: src/pyams_portal/zmi/layout.py:513
 msgid ""
 "Sharing a local template will make a copy of it in shared templates "
 "utility.\n"
@@ -480,34 +707,55 @@ msgstr ""
 "partagé, mais la configuration de votre modèle de présentation spécifique "
 "sera conservée et pourra être réutilisée si vous souhaitez y revenir..."
 
-#: src/pyams_portal/zmi/portlet.py:69 src/pyams_portal/zmi/portlet.py:574
+#: src/pyams_portal/zmi/thumbnails.py:170
+msgid "Renderers thumbnails"
+msgstr "Modes de rendu"
+
+#: src/pyams_portal/zmi/thumbnails.py:181
+msgid "Portlets renderers thumbnails"
+msgstr "Vignettes associées aux modes de rendu"
+
+#: src/pyams_portal/zmi/thumbnails.py:182
+msgid "Thumbnails of portlets renderers"
+msgstr "Vignettes des modes de rendu"
+
+#: src/pyams_portal/zmi/widget.py:51
+msgid "No selected renderer (use default)"
+msgstr "Pas de mode de rendu sélectionné (utiliser le mode par défaut)"
+
+#: src/pyams_portal/zmi/widget.py:120
+#: src/pyams_portal/zmi/templates/renderer-input.pt:49
+msgid "Set renderer settings"
+msgstr "Propriétés du mode de rendu"
+
+#: src/pyams_portal/zmi/portlet.py:73 src/pyams_portal/zmi/portlet.py:646
 #, python-format
 msgid "Portlet: {}"
 msgstr "Composant : {}"
 
-#: src/pyams_portal/zmi/portlet.py:89
+#: src/pyams_portal/zmi/portlet.py:93
 #, python-format
 msgid "Shared template: {}"
 msgstr "Modèle partagé : {}"
 
-#: src/pyams_portal/zmi/portlet.py:93
+#: src/pyams_portal/zmi/portlet.py:97
 #, python-format
 msgid "{} (inherited from parent)"
 msgstr "{} (hérité du parent)"
 
-#: src/pyams_portal/zmi/portlet.py:108
+#: src/pyams_portal/zmi/portlet.py:112
 msgid "New portlet"
 msgstr "Nouveau composant"
 
-#: src/pyams_portal/zmi/portlet.py:109
+#: src/pyams_portal/zmi/portlet.py:113
 msgid "New portlet properties"
 msgstr "Propriétés du nouveau composant"
 
-#: src/pyams_portal/zmi/portlet.py:260
+#: src/pyams_portal/zmi/portlet.py:293
 msgid "Portlet properties"
 msgstr "Propriétés du composant"
 
-#: src/pyams_portal/zmi/portlet.py:367
+#: src/pyams_portal/zmi/portlet.py:429
 msgid ""
 "WARNING: portlet configuration is saved immediately when inherit mode is "
 "changed!!"
@@ -515,202 +763,56 @@ msgstr ""
 "ATTENTION : la configuration du composant est enregistrée immédiatement "
 "lorsque vous modifiez le mode d'héritage !"
 
-#: src/pyams_portal/zmi/portlet.py:383
+#: src/pyams_portal/zmi/portlet.py:445
 msgid "Portlet settings"
 msgstr "Propriétés du composant"
 
-#: src/pyams_portal/zmi/portlet.py:396
+#: src/pyams_portal/zmi/portlet.py:458
 msgid "Data successfully updated."
 msgstr "Les modifications ont été enregistrées."
 
-#: src/pyams_portal/zmi/portlet.py:397
+#: src/pyams_portal/zmi/portlet.py:459
 msgid "No changes were applied."
 msgstr "Aucune modification n'a été effectuée."
 
-#: src/pyams_portal/zmi/portlet.py:428
+#: src/pyams_portal/zmi/portlet.py:493
+msgid "Updated renderer"
+msgstr "Modification du mode de rendu"
+
+#: src/pyams_portal/zmi/portlet.py:494
 msgid ""
-"You changed selected portlet renderer. Don't omit to check new renderer "
-"settings..."
+"You changed renderer selection. Don't omit to check new renderer "
+"properties..."
 msgstr ""
 "Vous avez changé le mode de rendu de ce composant ; n'oubliez pas de "
 "vérifier les paramètres du nouveau mode de rendu !"
 
-#: src/pyams_portal/zmi/portlet.py:494
+#: src/pyams_portal/zmi/portlet.py:566
 #, python-format
 msgid "Renderer: {}"
 msgstr "Mode de rendu : {}"
 
-#: src/pyams_portal/zmi/portlet.py:496
+#: src/pyams_portal/zmi/portlet.py:568
 msgid "Renderer settings"
 msgstr "Propriétés du mode de rendu"
 
-#: src/pyams_portal/zmi/container.py:61 src/pyams_portal/zmi/container.py:82
-#: src/pyams_portal/zmi/container.py:89 src/pyams_portal/zmi/container.py:97
-#: src/pyams_portal/zmi/container.py:166
-msgid "Portal templates"
-msgstr "Modèles de présentation"
+#: src/pyams_portal/zmi/templates/portlet-preview.pt:9
+msgid "This portlet is hidden"
+msgstr "Ce composant n'est pas affiché"
 
-#: src/pyams_portal/zmi/container.py:122
-msgid "Templates list"
-msgstr "Liste des modèles"
+#: src/pyams_portal/zmi/templates/portlet-preview.pt:12
+msgid "Edit portlet properties"
+msgstr "Propriétés du composant"
 
-#: src/pyams_portal/zmi/container.py:168
-msgid "List of portal templates"
-msgstr "Liste des modèles de présentation"
+#: src/pyams_portal/zmi/templates/portlet-preview.pt:16
+msgid "Portlet settings are not those of original template"
+msgstr ""
+"Les propriétés du composant sont différentes de celles du modèle de "
+"présentation"
 
-#: src/pyams_portal/zmi/container.py:197
-msgid "Configuration"
-msgstr "Configuration"
-
-#: src/pyams_portal/zmi/container.py:208
-msgid "Portlets configuration"
-msgstr "Configuration des composants"
-
-#: src/pyams_portal/zmi/container.py:209
-msgid "Template selected portlets"
-msgstr "Composants proposés"
-
-#: src/pyams_portal/zmi/container.py:221
-msgid "Management interface"
-msgstr "Interface d'administration"
-
-#: src/pyams_portal/zmi/widget.py:43
-msgid "No selected renderer (use default)"
-msgstr "Pas de mode de rendu sélectionné (utiliser le mode par défaut)"
-
-#: src/pyams_portal/zmi/thumbnails.py:164
-msgid "Renderers thumbnails"
-msgstr "Modes de rendu"
-
-#: src/pyams_portal/zmi/thumbnails.py:175
-msgid "Portlets renderers thumbnails"
-msgstr "Vignettes associées aux modes de rendu"
-
-#: src/pyams_portal/zmi/thumbnails.py:176
-msgid "Thumbnails of portlets renderers"
-msgstr "Vignettes des modes de rendu"
-
-#: src/pyams_portal/zmi/slot.py:80
-msgid "New slot"
-msgstr "Nouveau bloc"
-
-#: src/pyams_portal/zmi/slot.py:81
-msgid "New slot properties"
-msgstr "Propriétés du nouveau bloc"
-
-#: src/pyams_portal/zmi/slot.py:131
-msgid "Specified name is already used!"
-msgstr "Le nom indiqué est déjà utilisé !"
-
-#: src/pyams_portal/zmi/slot.py:137
-msgid "Row ID must be an integer value!"
-msgstr "Le numéro de ligne doit être un nombre entier !"
-
-#: src/pyams_portal/zmi/slot.py:141
-#, python-format
-msgid "Row ID must be between 1 and {0}!"
-msgstr "Le numéro de ligne doit être compris entre 1 et {} !"
-
-#: src/pyams_portal/zmi/slot.py:180
-#, python-format
-msgid "Slot: {}"
-msgstr "Bloc : {}"
-
-#: src/pyams_portal/zmi/slot.py:182
-msgid "Slot properties"
-msgstr "Propriétés du bloc"
-
-#: src/pyams_portal/zmi/slot.py:221
-msgid "HTML codes"
-msgstr "Codes HTML"
-
-#: src/pyams_portal/zmi/template.py:62
-msgid "Add template"
-msgstr "Ajouter un modèle de présentation"
-
-#: src/pyams_portal/zmi/template.py:73
-msgid "New template"
-msgstr "Nouveau modèle de présentation"
-
-#: src/pyams_portal/zmi/template.py:74
-msgid "New template properties"
-msgstr "Propriétés du nouveau modèle"
-
-#: src/pyams_portal/zmi/template.py:108
-#, python-format
-msgid "{} --- Local template"
-msgstr "{} --- Modèle de présentation spécifique"
-
-#: src/pyams_portal/zmi/template.py:109
-#, python-format
-msgid "Template: {}"
-msgstr "Modèle de présentation : {}"
-
-#: src/pyams_portal/zmi/template.py:127
-msgid "Clone template"
-msgstr "Dupliquer ce modèle"
-
-#: src/pyams_portal/zmi/template.py:143
-msgid "Template clone"
-msgstr "Duplication du modèle"
-
-#: src/pyams_portal/zmi/template.py:144
-msgid "New template clone properties"
-msgstr "Propriétés du nouveau modèle"
-
-#: src/pyams_portal/zmi/template.py:190
-msgid "Properties"
-msgstr "Propriétés"
-
-#: src/pyams_portal/zmi/template.py:200
-msgid "Template configuration"
-msgstr "Propriétés du modèle de présentation"
-
-#: src/pyams_portal/zmi/template.py:201
-msgid "Template properties"
-msgstr "Propriétés du modèle"
-
-#: src/pyams_portal/zmi/__init__.py:110
-msgid "Renderer:"
-msgstr "Mode de rendu :"
-
-#: src/pyams_portal/zmi/__init__.py:112
-msgid "!! MISSING RENDERER !!"
-msgstr "!! INCONNU !!"
-
-#: src/pyams_portal/zmi/__init__.py:147
-#, python-format
-msgid "(missing value: {})"
-msgstr "{{ composant introuvable }}"
-
-#: src/pyams_portal/zmi/templates/renderer-input.pt:49
-msgid "Set renderer settings"
-msgstr "Propriétés du mode de rendu"
-
-#: src/pyams_portal/zmi/templates/thumbnails-widget.pt:21
-msgid "Browse..."
-msgstr "Parcourir..."
-
-#: src/pyams_portal/zmi/templates/thumbnails-widget.pt:34
-msgid "Current value:"
-msgstr "Sélection actuelle :"
-
-#: src/pyams_portal/zmi/templates/thumbnails-widget.pt:48
-msgid "Delete"
-msgstr "Supprimer"
-
-#: src/pyams_portal/zmi/templates/setting-none-preview.pt:4
-#: src/pyams_portal/zmi/templates/setting-preview.pt:4
-msgid "Hidden element"
-msgstr "Élément non affiché"
-
-#: src/pyams_portal/zmi/templates/presentation-template.pt:28
-msgid "Use shared template"
-msgstr "Utiliser un modèle de présentation partagé"
-
-#: src/pyams_portal/zmi/templates/presentation-template.pt:40
-msgid "Use local template"
-msgstr "Utiliser un modèle de présentation spécifique"
+#: src/pyams_portal/zmi/templates/portlet-preview.pt:20
+msgid "Delete portlet"
+msgstr "Supprimer le composant"
 
 #: src/pyams_portal/zmi/templates/layout.pt:25
 msgid ""
@@ -778,259 +880,108 @@ msgstr "Propriétés du bloc"
 msgid "Delete slot"
 msgstr "Supprimer le bloc"
 
-#: src/pyams_portal/zmi/templates/portlet-preview.pt:9
-msgid "This portlet is hidden"
-msgstr "Ce composant n'est pas affiché"
+#: src/pyams_portal/zmi/templates/thumbnails-widget.pt:21
+msgid "Browse..."
+msgstr "Parcourir..."
 
-#: src/pyams_portal/zmi/templates/portlet-preview.pt:12
-msgid "Edit portlet properties"
-msgstr "Propriétés du composant"
+#: src/pyams_portal/zmi/templates/thumbnails-widget.pt:34
+msgid "Current value:"
+msgstr "Sélection actuelle :"
 
-#: src/pyams_portal/zmi/templates/portlet-preview.pt:16
-msgid "Portlet settings are not those of original template"
-msgstr ""
-"Les propriétés du composant sont différentes de celles du modèle de "
-"présentation"
+#: src/pyams_portal/zmi/templates/thumbnails-widget.pt:48
+msgid "Delete"
+msgstr "Supprimer"
 
-#: src/pyams_portal/zmi/templates/portlet-preview.pt:20
-msgid "Delete portlet"
-msgstr "Supprimer le composant"
+#: src/pyams_portal/zmi/templates/setting-preview.pt:4
+#: src/pyams_portal/zmi/templates/setting-none-preview.pt:4
+msgid "Hidden element"
+msgstr "Élément non affiché"
 
-#: src/pyams_portal/portlets/cards/interfaces.py:38
-msgid "Visible card?"
-msgstr "Carte visible ?"
+#: src/pyams_portal/portlets/html/__init__.py:51
+#: src/pyams_portal/portlets/html/interfaces.py:32
+msgid "Source code"
+msgstr "Code source"
 
-#: src/pyams_portal/portlets/cards/interfaces.py:42
-msgid "Card's title"
-msgstr "Titre de la carte"
+#: src/pyams_portal/portlets/html/__init__.py:76
+msgid "Rich text"
+msgstr "Texte enrichi"
 
-#: src/pyams_portal/portlets/cards/interfaces.py:45
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:147
-#: src/pyams_portal/portlets/carousel/interfaces.py:51
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:141
-msgid "Illustration"
-msgstr "Illustration"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:46
-msgid "Card's illustration"
-msgstr "Image d'illustration de la carte"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:49
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:48
-#: src/pyams_portal/portlets/html/interfaces.py:44
-msgid "Body"
-msgstr "Contenu"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:50
-msgid "Main card's text"
-msgstr "Contenu de la carte"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:53
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:52
-msgid "Button internal target"
-msgstr "Lien interne"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:54
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:53
-msgid "Optional button reference target"
-msgstr ""
-"Référence interne de la destination du bouton d'action ; vous pouvez "
-"rechercher les contenus par leur titre, ou en indiquant le caractère \"+\" "
-"suivi de leur numéro interne"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:57
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:56
-msgid "Button external URI"
-msgstr "Lien externe"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:58
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:57
-msgid "Alternate URI target used for optional button"
-msgstr "URL externe de la destination du bouton d'action"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:65
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:64
-msgid "You can only set an internal target OR an external URL..."
-msgstr "Vous ne pouvez définir qu'un lien interne OU un lien externe..."
-
-#: src/pyams_portal/portlets/cards/interfaces.py:67
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:66
-msgid "Button label"
-msgstr "Libellé du bouton"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:68
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:67
-msgid "Optional button label"
-msgstr "Libellé du bouton d'action"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:71
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:70
-msgid "Button status"
-msgstr "Statut du bouton"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:72
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:71
-msgid "Status of optional button"
-msgstr "Statut correspondant à la couleur du bouton"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:77
-msgid "Card's CSS class"
-msgstr "Classe CSS"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:93
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:117
+#: src/pyams_portal/portlets/html/interfaces.py:29
 #: src/pyams_portal/portlets/carousel/interfaces.py:43
 #: src/pyams_portal/portlets/carousel/interfaces.py:72
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:117
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:123
+#: src/pyams_portal/portlets/cards/interfaces.py:93
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:122
 #: src/pyams_portal/portlets/jumbotron/interfaces.py:34
-#: src/pyams_portal/portlets/html/interfaces.py:29
 msgid "Title"
 msgstr "Titre"
 
-#: src/pyams_portal/portlets/cards/interfaces.py:94
-#: src/pyams_portal/portlets/carousel/interfaces.py:73
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:35
-msgid "Main component title"
-msgstr "Titre principal du composant"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:97
-#: src/pyams_portal/portlets/carousel/interfaces.py:47
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:38
-msgid "Leading text"
-msgstr "En-tête"
-
-#: src/pyams_portal/portlets/cards/interfaces.py:98
-#: src/pyams_portal/portlets/jumbotron/interfaces.py:39
-msgid "Short text to be displayed below title"
-msgstr "Texte court affiché en-dessous du titre"
-
-#: src/pyams_portal/portlets/cards/__init__.py:112
-msgid "Bootstrap: cards"
-msgstr "Bootstrap: cartes"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:100
-msgid "Click icon to show or hide card"
-msgstr "Cliquer pour afficher ou masquer la carte"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:126
-msgid "Target"
-msgstr "Cible"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:179
-msgid "List of portlet cards"
-msgstr "Liste des cartes"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:200
-msgid "Add card"
-msgstr "Ajouter une carte"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:215
-msgid "New card"
-msgstr "Nouvelle carte"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:216
-msgid "New card properties"
-msgstr "Propriétés de la nouvelle carte"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:261
-#, python-format
-msgid "Card: {}"
-msgstr "Carte : {}"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:263
-msgid "Card properties"
-msgstr "Propriétés de la carte"
-
-#: src/pyams_portal/portlets/cards/zmi/__init__.py:300
-msgid "Action button"
-msgstr "Bouton d'action"
-
-#: src/pyams_portal/portlets/cards/zmi/templates/cards-preview.pt:4
-msgid "Cards list:"
-msgstr "Liste des cartes :"
-
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:31
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:50
-msgid "Cards container CSS class"
-msgstr "Classe CSS du conteneur des cartes"
-
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:35
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:54
-#: src/pyams_portal/portlets/carousel/skin/interfaces.py:39
-msgid "Images selection"
-msgstr "Sélection des images"
-
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:36
-#: src/pyams_portal/portlets/cards/skin/interfaces.py:55
+#: src/pyams_portal/portlets/html/interfaces.py:33
 msgid ""
-"Cards will use responsive selections by default, but you can also force "
-"selection of another specific selection"
+"This code will be used 'as is', without any transformation, if using the "
+"'raw' renderer. Use with care!!<br />You can enter &lt;CTRL&gt;+&lt;,&gt; to "
+"display text editor options..."
 msgstr ""
-"Les cartes utilisent les sélections responsives par défaut, mais vous pouvez "
-"choisir de forcer l'utilisation d'une sélection spécifique"
+"Ce code sera utilisé tel quel, sans aucune transformation. À utiliser donc "
+"avec précaution !<br />Vous pouvez utiliser le raccourci clavier &lt;CTRL&gt;"
+"+&lt;,&gt; pour afficher les options de l'éditeur de texte..."
 
-#: src/pyams_portal/portlets/cards/skin/__init__.py:56
-msgid "Bootstrap cards renderer (default)"
-msgstr "Cartes Bootstrap (par défaut)"
+#: src/pyams_portal/portlets/html/interfaces.py:44
+#: src/pyams_portal/portlets/cards/interfaces.py:49
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:48
+msgid "Body"
+msgstr "Contenu"
 
-#: src/pyams_portal/portlets/cards/skin/__init__.py:81
-msgid "Bootstrap cards Masonry renderer"
-msgstr "Cartes Bootstrap avec rendu Masonry"
+#: src/pyams_portal/portlets/html/zmi/templates/raw-preview.pt:5
+msgid "Title:"
+msgstr "Titre :"
 
-#: src/pyams_portal/portlets/image/interfaces.py:30
-msgid "Selected image"
-msgstr "Image sélectionnée"
+#: src/pyams_portal/portlets/html/skin/__init__.py:53
+msgid "HTML source code (default)"
+msgstr "Code source HTML (par défaut)"
 
-#: src/pyams_portal/portlets/image/__init__.py:59
-msgid "Image"
-msgstr "Image"
+#: src/pyams_portal/portlets/html/skin/__init__.py:68
+msgid "Formatted source code"
+msgstr "Code source formatté"
 
-#: src/pyams_portal/portlets/image/skin/__init__.py:39
-msgid "Image renderer (default)"
-msgstr "Image responsive (par défaut)"
+#: src/pyams_portal/portlets/html/skin/__init__.py:105
+msgid "ReStructured text"
+msgstr "Texte restructuré"
 
-#: src/pyams_portal/portlets/spacer/interfaces.py:37
-msgid "Transparent spacer?"
-msgstr "Fond transparent"
+#: src/pyams_portal/portlets/html/skin/__init__.py:132
+msgid "Markdown text"
+msgstr "Markdown"
 
-#: src/pyams_portal/portlets/spacer/interfaces.py:38
-msgid "If 'no', spacer background will be defined by selected color"
+#: src/pyams_portal/portlets/html/skin/__init__.py:158
+msgid "Rich text (default)"
+msgstr "Texte enrichi (par défaut)"
+
+#: src/pyams_portal/portlets/html/skin/__init__.py:180
+msgid "Bootstrap alert"
+msgstr "Bootstrap: alerte"
+
+#: src/pyams_portal/portlets/html/skin/interfaces.py:31
+msgid "Alert status"
+msgstr "Statut de l'alerte"
+
+#: src/pyams_portal/portlets/html/skin/interfaces.py:32
+msgid "Bootstrap alert status defines alert rendering color"
 msgstr ""
-"Si 'non', la couleur de fond sera définie par la couleur sélectionnée ci-"
-"dessous"
+"Le statut de l'alerte détermine la couleur utilisée pour le rendu de l'alerte"
 
-#: src/pyams_portal/portlets/spacer/interfaces.py:43
-msgid "Background color"
-msgstr "Couleur de fond"
+#: src/pyams_portal/portlets/html/skin/interfaces.py:37
+msgid "Display dismiss button"
+msgstr "Afficher le bouton de masquage"
 
-#: src/pyams_portal/portlets/spacer/interfaces.py:44
-msgid "Color selected for background, if transparency is disabled"
-msgstr "Couleur de fond sélectionnée, lorsque la transparence est désactivée"
+#: src/pyams_portal/portlets/html/skin/interfaces.py:38
+msgid "Select this option to display a dismiss button"
+msgstr ""
+"Cette option permet d'afficher un bouton permettant de masquer l'alerte "
+"temporairement"
 
-#: src/pyams_portal/portlets/spacer/interfaces.py:49
-msgid "Horizontal ruler?"
-msgstr "Filet horizontal"
-
-#: src/pyams_portal/portlets/spacer/interfaces.py:50
-msgid ""
-"If 'yes', an horizontal ruler will be displayed in the middle of the spacer"
-msgstr "Si 'oui', un filet horizontal est affiché au centre de l'espacement"
-
-#: src/pyams_portal/portlets/spacer/__init__.py:41
-msgid "Spacer"
-msgstr "Espacement"
-
-#: src/pyams_portal/portlets/spacer/skin/__init__.py:62
-msgid "Simple spacer (default)"
-msgstr "Espacement simple (par défaut)"
-
-#: src/pyams_portal/portlets/spacer/skin/__init__.py:73
-msgid "Double spacer"
-msgstr "Espacement double"
-
-#: src/pyams_portal/portlets/spacer/skin/__init__.py:84
-msgid "Thin spacer"
-msgstr "Espacement fin"
+#: src/pyams_portal/portlets/carousel/__init__.py:110
+msgid "Bootstrap: carousel"
+msgstr "Bootstrap: carousel"
 
 #: src/pyams_portal/portlets/carousel/interfaces.py:35
 msgid "Visible item?"
@@ -1040,9 +991,22 @@ msgstr "Élément visible ?"
 msgid "Image title"
 msgstr "Titre de l'image"
 
+#: src/pyams_portal/portlets/carousel/interfaces.py:47
+#: src/pyams_portal/portlets/cards/interfaces.py:97
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:38
+msgid "Leading text"
+msgstr "En-tête"
+
 #: src/pyams_portal/portlets/carousel/interfaces.py:48
 msgid "Show text to be displayed below title"
 msgstr "Texte court affiché en-dessous du titre"
+
+#: src/pyams_portal/portlets/carousel/interfaces.py:51
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:147
+#: src/pyams_portal/portlets/cards/interfaces.py:45
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:152
+msgid "Illustration"
+msgstr "Illustration"
 
 #: src/pyams_portal/portlets/carousel/interfaces.py:52
 msgid "Carousel image illustration"
@@ -1058,36 +1022,42 @@ msgstr ""
 "Durée d'affichage de l'image, en secondes, lorsque le balayage automatique "
 "est activé"
 
-#: src/pyams_portal/portlets/carousel/__init__.py:110
-msgid "Bootstrap: carousel"
-msgstr "Bootstrap: carousel"
+#: src/pyams_portal/portlets/carousel/interfaces.py:73
+#: src/pyams_portal/portlets/cards/interfaces.py:94
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:35
+msgid "Main component title"
+msgstr "Titre principal du composant"
 
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:126
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:102
+msgid "Click icon to show or hide item"
+msgstr "Cliquer pour afficher ou masquer l'élément"
+
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:132
 msgid "Lead"
 msgstr "En-tête"
 
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:170
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:181
 msgid "List of carousel items"
 msgstr "Liste des images du carousel"
 
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:191
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:202
 msgid "Add image"
 msgstr "Ajouter une image"
 
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:201
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:212
 msgid "New image"
 msgstr "Nouvelle image"
 
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:202
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:213
 msgid "New image properties"
 msgstr "Propriétés de la nouvelle image"
 
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:245
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:256
 #, python-format
 msgid "Image: {}"
 msgstr "Image : {}"
 
-#: src/pyams_portal/portlets/carousel/zmi/__init__.py:247
+#: src/pyams_portal/portlets/carousel/zmi/__init__.py:258
 msgid "Carousel image properties"
 msgstr "Propriétés de l'image"
 
@@ -1095,9 +1065,19 @@ msgstr "Propriétés de l'image"
 msgid "Items list:"
 msgstr "Liste des images :"
 
+#: src/pyams_portal/portlets/carousel/skin/__init__.py:58
+msgid "Bootstrap carousel renderer (default)"
+msgstr "Carousel Bootstrap (par défaut)"
+
 #: src/pyams_portal/portlets/carousel/skin/interfaces.py:35
 msgid "Carousel container CSS class"
 msgstr "Classe CSS du carousel"
+
+#: src/pyams_portal/portlets/carousel/skin/interfaces.py:39
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:35
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:54
+msgid "Images selection"
+msgstr "Sélection des images"
 
 #: src/pyams_portal/portlets/carousel/skin/interfaces.py:40
 msgid ""
@@ -1168,10 +1148,6 @@ msgstr ""
 "Si 'non', les mouvements de balayage seront désactivés sur les écrans "
 "tactiles"
 
-#: src/pyams_portal/portlets/carousel/skin/__init__.py:58
-msgid "Bootstrap carousel renderer (default)"
-msgstr "Carousel Bootstrap (par défaut)"
-
 #: src/pyams_portal/portlets/carousel/skin/templates/carousel.pt:47
 msgid "Previous"
 msgstr "Précédent"
@@ -1179,6 +1155,205 @@ msgstr "Précédent"
 #: src/pyams_portal/portlets/carousel/skin/templates/carousel.pt:52
 msgid "Next"
 msgstr "Suivant"
+
+#: src/pyams_portal/portlets/spacer/__init__.py:41
+msgid "Spacer"
+msgstr "Espacement"
+
+#: src/pyams_portal/portlets/spacer/interfaces.py:37
+msgid "Transparent spacer?"
+msgstr "Fond transparent"
+
+#: src/pyams_portal/portlets/spacer/interfaces.py:38
+msgid "If 'no', spacer background will be defined by selected color"
+msgstr ""
+"Si 'non', la couleur de fond sera définie par la couleur sélectionnée ci-"
+"dessous"
+
+#: src/pyams_portal/portlets/spacer/interfaces.py:43
+msgid "Background color"
+msgstr "Couleur de fond"
+
+#: src/pyams_portal/portlets/spacer/interfaces.py:44
+msgid "Color selected for background, if transparency is disabled"
+msgstr "Couleur de fond sélectionnée, lorsque la transparence est désactivée"
+
+#: src/pyams_portal/portlets/spacer/interfaces.py:49
+msgid "Horizontal ruler?"
+msgstr "Filet horizontal"
+
+#: src/pyams_portal/portlets/spacer/interfaces.py:50
+msgid ""
+"If 'yes', an horizontal ruler will be displayed in the middle of the spacer"
+msgstr "Si 'oui', un filet horizontal est affiché au centre de l'espacement"
+
+#: src/pyams_portal/portlets/spacer/skin/__init__.py:62
+msgid "Simple spacer (default)"
+msgstr "Espacement simple (par défaut)"
+
+#: src/pyams_portal/portlets/spacer/skin/__init__.py:73
+msgid "Double spacer"
+msgstr "Espacement double"
+
+#: src/pyams_portal/portlets/spacer/skin/__init__.py:84
+msgid "Thin spacer"
+msgstr "Espacement fin"
+
+#: src/pyams_portal/portlets/cards/__init__.py:112
+msgid "Bootstrap: cards"
+msgstr "Bootstrap: cartes"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:38
+msgid "Visible card?"
+msgstr "Carte visible ?"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:42
+msgid "Card's title"
+msgstr "Titre de la carte"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:46
+msgid "Card's illustration"
+msgstr "Image d'illustration de la carte"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:50
+msgid "Main card's text"
+msgstr "Contenu de la carte"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:53
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:52
+msgid "Button internal target"
+msgstr "Lien interne"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:54
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:53
+msgid "Optional button reference target"
+msgstr ""
+"Référence interne de la destination du bouton d'action ; vous pouvez "
+"rechercher les contenus par leur titre, ou en indiquant le caractère \"+\" "
+"suivi de leur numéro interne"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:57
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:56
+msgid "Button external URI"
+msgstr "Lien externe"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:58
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:57
+msgid "Alternate URI target used for optional button"
+msgstr "URL externe de la destination du bouton d'action"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:65
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:64
+msgid "You can only set an internal target OR an external URL..."
+msgstr "Vous ne pouvez définir qu'un lien interne OU un lien externe..."
+
+#: src/pyams_portal/portlets/cards/interfaces.py:67
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:66
+msgid "Button label"
+msgstr "Libellé du bouton"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:68
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:67
+msgid "Optional button label"
+msgstr "Libellé du bouton d'action"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:71
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:70
+msgid "Button status"
+msgstr "Statut du bouton"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:72
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:71
+msgid "Status of optional button"
+msgstr "Statut correspondant à la couleur du bouton"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:77
+msgid "Card's CSS class"
+msgstr "Classe CSS"
+
+#: src/pyams_portal/portlets/cards/interfaces.py:98
+#: src/pyams_portal/portlets/jumbotron/interfaces.py:39
+msgid "Short text to be displayed below title"
+msgstr "Texte court affiché en-dessous du titre"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:101
+msgid "Click icon to show or hide card"
+msgstr "Cliquer pour afficher ou masquer la carte"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:131
+msgid "Target"
+msgstr "Cible"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:187
+msgid "List of portlet cards"
+msgstr "Liste des cartes"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:208
+msgid "Add card"
+msgstr "Ajouter une carte"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:223
+msgid "New card"
+msgstr "Nouvelle carte"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:224
+msgid "New card properties"
+msgstr "Propriétés de la nouvelle carte"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:269
+#, python-format
+msgid "Card: {}"
+msgstr "Carte : {}"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:271
+msgid "Card properties"
+msgstr "Propriétés de la carte"
+
+#: src/pyams_portal/portlets/cards/zmi/__init__.py:308
+msgid "Action button"
+msgstr "Bouton d'action"
+
+#: src/pyams_portal/portlets/cards/zmi/templates/cards-preview.pt:4
+msgid "Cards list:"
+msgstr "Liste des cartes :"
+
+#: src/pyams_portal/portlets/cards/skin/__init__.py:56
+msgid "Bootstrap cards renderer (default)"
+msgstr "Cartes Bootstrap (par défaut)"
+
+#: src/pyams_portal/portlets/cards/skin/__init__.py:81
+msgid "Bootstrap cards Masonry renderer"
+msgstr "Cartes Bootstrap avec rendu Masonry"
+
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:31
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:50
+msgid "Cards container CSS class"
+msgstr "Classe CSS du conteneur des cartes"
+
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:36
+#: src/pyams_portal/portlets/cards/skin/interfaces.py:55
+msgid ""
+"Cards will use responsive selections by default, but you can also force "
+"selection of another specific selection"
+msgstr ""
+"Les cartes utilisent les sélections responsives par défaut, mais vous pouvez "
+"choisir de forcer l'utilisation d'une sélection spécifique"
+
+#: src/pyams_portal/portlets/image/__init__.py:63
+msgid "Image"
+msgstr "Image"
+
+#: src/pyams_portal/portlets/image/interfaces.py:30
+msgid "Selected image"
+msgstr "Image sélectionnée"
+
+#: src/pyams_portal/portlets/image/skin/__init__.py:39
+msgid "Image renderer (default)"
+msgstr "Image responsive (par défaut)"
+
+#: src/pyams_portal/portlets/jumbotron/__init__.py:53
+msgid "Bootstrap: Jumbotron"
+msgstr "Bootstrap: Jumbotron"
 
 #: src/pyams_portal/portlets/jumbotron/interfaces.py:42
 msgid "Display ruler"
@@ -1195,78 +1370,11 @@ msgstr ""
 msgid "Main text"
 msgstr "Texte principal"
 
-#: src/pyams_portal/portlets/jumbotron/__init__.py:53
-msgid "Bootstrap: Jumbotron"
-msgstr "Bootstrap: Jumbotron"
-
 #: src/pyams_portal/portlets/jumbotron/skin/__init__.py:38
 msgid "Bootstrap Jumbotron renderer (default)"
 msgstr "Jumbotron Bootstrap (par défaut)"
 
-#: src/pyams_portal/portlets/html/interfaces.py:32
-#: src/pyams_portal/portlets/html/__init__.py:51
-msgid "Source code"
-msgstr "Code source"
-
-#: src/pyams_portal/portlets/html/interfaces.py:33
-msgid ""
-"This code will be used 'as is', without any transformation, if using the "
-"'raw' renderer. Use with care!!<br />You can enter &lt;CTRL&gt;+&lt;,&gt; to "
-"display text editor options..."
-msgstr ""
-"Ce code sera utilisé tel quel, sans aucune transformation. À utiliser donc "
-"avec précaution !<br />Vous pouvez utiliser le raccourci clavier &lt;CTRL&gt;"
-"+&lt;,&gt; pour afficher les options de l'éditeur de texte..."
-
-#: src/pyams_portal/portlets/html/__init__.py:76
-msgid "Rich text"
-msgstr "Texte enrichi"
-
-#: src/pyams_portal/portlets/html/zmi/templates/raw-preview.pt:5
-msgid "Title:"
-msgstr "Titre :"
-
-#: src/pyams_portal/portlets/html/skin/interfaces.py:31
-msgid "Alert status"
-msgstr "Statut de l'alerte"
-
-#: src/pyams_portal/portlets/html/skin/interfaces.py:32
-msgid "Bootstrap alert status defines alert rendering color"
-msgstr "Le statut de l'alerte détermine la couleur utilisée pour le rendu de l'alerte"
-
-#: src/pyams_portal/portlets/html/skin/interfaces.py:37
-msgid "Display dismiss button"
-msgstr "Afficher le bouton de masquage"
-
-#: src/pyams_portal/portlets/html/skin/interfaces.py:38
-msgid "Select this option to display a dismiss button"
-msgstr "Cette option permet d'afficher un bouton permettant de masquer l'alerte temporairement"
-
-#: src/pyams_portal/portlets/html/skin/__init__.py:53
-msgid "HTML source code (default)"
-msgstr "Code source HTML (par défaut)"
-
-#: src/pyams_portal/portlets/html/skin/__init__.py:68
-msgid "Formatted source code"
-msgstr "Code source formatté"
-
-#: src/pyams_portal/portlets/html/skin/__init__.py:105
-msgid "ReStructured text"
-msgstr "Texte restructuré"
-
-#: src/pyams_portal/portlets/html/skin/__init__.py:132
-msgid "Markdown text"
-msgstr "Markdown"
-
-#: src/pyams_portal/portlets/html/skin/__init__.py:158
-msgid "Rich text (default)"
-msgstr "Texte enrichi (par défaut)"
-
-#: src/pyams_portal/portlets/html/skin/__init__.py:180
-msgid "Bootstrap alert"
-msgstr "Bootstrap: alerte"
-
-#: src/pyams_portal/skin/__init__.py:221
+#: src/pyams_portal/skin/__init__.py:236
 msgid "Hidden portlet"
 msgstr "NON affiché"
 
@@ -1321,9 +1429,6 @@ msgstr "NON affiché"
 
 #~ msgid "Add template portlet"
 #~ msgstr "Ajouter un composant"
-
-#~ msgid "Click icon to show or hide item"
-#~ msgstr "Cliquer pour afficher ou masquer l'élément"
 
 #~ msgid "Interface d'administration"
 #~ msgstr "Gérer les modèles de présentation"

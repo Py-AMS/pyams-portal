@@ -1,4 +1,4 @@
 <div>
 	<small><strong>${label}</strong></small>
-	<i class="far fa-${'check-' if checked else ''}square"></i>
+	<i class="far fa-reg-square${'-check' if checked else ''}"></i>
 </div>

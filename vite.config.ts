@@ -60,10 +60,6 @@ export default defineConfig(({ mode }) => {
       federation({
         name: 'pyams_portal',
         filename: 'remoteEntry.js',
-        // Composants exposés au host MyAMS (clé Module Federation → module source).
-        // Chaque module exposé doit enregistrer lui-même les traductions de l'extension
-        // (appel de `registerTranslations()`), car le host n'évalue que ce module.
-        // Exemple : './MyComponent': './components/package/components/my-component/MyComponent',
         exposes: {
             './PortalPage': './components/package/components/portal-page/PortalPage'
         },
